@@ -7,7 +7,7 @@
     ['atividade','Atividade para impressão'],['mapa','Mapa mental'],['flashcards','Flashcards'],['infografico','Infográfico'],['slides','Apresentação de slides']
   ];
   const fields = {
-    planejamento: [['ano','Série / ano','text','Ex.: 7º ano'],['area','Disciplina','select','Matemática|Ciências da Natureza|Linguagens|Ciências Humanas|Interdisciplinar'],['bimestre','Bimestre','select','1º Bimestre|2º Bimestre|3º Bimestre|4º Bimestre'],['aulas','Quantidade de aulas','number','15'],['topicos','Conteúdo / tema','text','Ex.: Números racionais e operações'],['orientacoes','Orientações adicionais (opcional)','textarea','Ex.: priorizar atividades práticas e resolução de problemas']],
+    planejamento: [['ano','Série / ano','select','6º ano|7º ano|8º ano|9º ano|1ª série do Ensino Médio|2ª série do Ensino Médio|3ª série do Ensino Médio'],['bimestre','Bimestre','select','1º Bimestre|2º Bimestre|3º Bimestre|4º Bimestre'],['aulas','Quantidade de aulas','number','15'],['topicos','Conteúdo / tema','text','Ex.: Números racionais e operações'],['orientacoes','Orientações adicionais (opcional)','textarea','Ex.: priorizar atividades práticas e resolução de problemas']],
     sequencia: [['ano','Série / ano','text','Ex.: 7º ano'],['disciplina','Disciplina','text','Ex.: Matemática'],['topicos','Tema da sequência','text','Tema central'],['aulas','Quantidade de aulas','number','4'],['objetivos','Objetivos','textarea','Objetivos da sequência'],['metodologia','Etapas / atividades','textarea','Descreva as atividades em ordem'],['avaliacao','Avaliação','textarea','Como acompanhar a aprendizagem?']],
     avaliacao: [['titulo','Título da avaliação','text','Ex.: Avaliação de Matemática'],['ano','Série / ano','text','Ex.: 8º ano'],['disciplina','Disciplina','text','Matemática'],['topicos','Conteúdos avaliados','text','Conteúdos separados por vírgula'],['instrucoes','Instruções aos estudantes','textarea','Leia atentamente cada questão.'],['questoes','Questões','textarea','Digite cada questão, separando-as por uma linha em branco.'],['gabarito','Gabarito (opcional)','textarea','Respostas esperadas']],
     atividade: [['titulo','Título da atividade','text','Ex.: Revisão de polígonos'],['ano','Série / ano','text','Ex.: 7º ano'],['disciplina','Disciplina','text','Matemática'],['topicos','Conteúdo','text','Tema da atividade'],['instrucoes','Orientações','textarea','Leia e resolva as questões.'],['questoes','Atividades / questões','textarea','Digite os enunciados e exercícios.']],
@@ -35,7 +35,7 @@
   };
   function updatePlannerSourceStatus(){
     const el=$('plannerSourceStatus'); if(!el) return;
-    el.textContent=(!get('ano')||!get('area'))?'Informe série e disciplina. As referências compatíveis serão consultadas automaticamente.':'Pronto para relacionar habilidades curriculares e, quando houver material cadastrado, referências do Revisa Goiás. Nenhuma seleção manual será necessária.';
+    el.textContent=!get('ano')?'Escolha a série. As referências de Matemática serão relacionadas automaticamente ao conteúdo informado.':'Pronto para relacionar habilidades curriculares de Matemática e, quando houver material cadastrado, referências do Revisa Goiás.';
   }
   function rankReferences(items, topic, limit) {
     const stop=new Set(['para','com','sem','sobre','entre','dos','das','que','uma','uns','por','nas','nos','ano','serie','aula','aulas','de','da','do','e','ou','em','no','na','as','os','ao','aos','um','uma']);
@@ -51,8 +51,7 @@
     }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,limit).map(x=>x.item);
   }
   async function plannerReferenceContext(){
-    const grade=get('ano'), area=get('area'), topic=get('topicos');
-    if(!area.toLowerCase().includes('matem')) return {curriculum:[],revisa:[],note:'O banco curricular integrado contém apenas Matemática. Não invente códigos ou referências de outras disciplinas.'};
+    const grade=get('ano'), topic=get('topicos');
     const db=await loadCurriculum();
     const all=[...(db.curriculo.ensino_fundamental||[]).filter(x=>gradeMatches(x,grade)),...(db.curriculo.ensino_medio_habilidades_bncc||[]).filter(x=>gradeMatches(x,grade)),...(db.curriculo.ensino_medio_objetivos_goias||[]).filter(x=>gradeMatches(x,grade))];
     const records=rankReferences(all,topic,4);
@@ -65,7 +64,7 @@
     const el = $(id); if (!el) return;
     el.innerHTML = pageIntro(title,desc) + `<div class="creator-layout"><div class="creator-form"><div class="creator-form-head"><span class="module-symbol lilac-bg">✦</span><div><h2>Configurar material</h2><p>Informe os dados básicos. A IA elaborará o material completo para você revisar.</p></div></div><label class="field-label" for="toolType">Tipo de material</label><select class="text-field" id="toolType">${toolOptions.map(([v,l])=>`<option value="${v}" ${v===defaultKind?'selected':''}>${l}</option>`).join('')}</select><div id="toolFields"></div><button class="primary-btn" id="generateMaterial">Gerar material</button><p class="field-help">A geração é feita por IA. Confira habilidades, datas e informações antes de utilizar.</p></div><div class="creator-preview"><div class="preview-head"><div><h2>Pré-visualização</h2><p id="previewStatus">Seu material aparecerá aqui.</p></div><button class="secondary-btn" id="downloadMaterial" disabled>Baixar HTML</button></div><iframe id="materialPreview" title="Pré-visualização do material" sandbox="allow-same-origin"></iframe></div></div>`;
     const type = $("toolType");
-    const renderFields = () => { const isPlan=type.value==='planejamento'; $("toolFields").innerHTML = (fields[type.value] || []).map(fieldHTML).join('') + (isPlan ? '<div id="plannerSourceStatus" class="planner-source-status">As referências curriculares serão relacionadas automaticamente ao gerar o planejamento.</div>' : ''); if(isPlan){ ['f-ano','f-area','f-bimestre'].forEach(id => $(id)?.addEventListener('change', updatePlannerSourceStatus)); updatePlannerSourceStatus(); } };
+    const renderFields = () => { const isPlan=type.value==='planejamento'; $("toolFields").innerHTML = (fields[type.value] || []).map(fieldHTML).join('') + (isPlan ? '<div id="plannerSourceStatus" class="planner-source-status">As referências curriculares serão relacionadas automaticamente ao gerar o planejamento.</div>' : ''); if(isPlan){ ['f-ano','f-bimestre'].forEach(id => $(id)?.addEventListener('change', updatePlannerSourceStatus)); updatePlannerSourceStatus(); } };
     type.addEventListener('change', renderFields); renderFields();
     $("generateMaterial").addEventListener('click', () => generate(type.value));
   }
@@ -100,7 +99,7 @@
   async function generate(kind) {
     const button=$('generateMaterial'),status=$('previewStatus'),download=$('downloadMaterial'),data=collectFields(kind);
     const title=get('titulo')||(kind==='planejamento'?'Planejamento de aulas':kind==='sequencia'?'Sequência didática':(toolOptions.find(x=>x[0]===kind)?.[1]||'Material pedagógico'));
-    if(kind==='planejamento'&&(!get('ano')||!get('area')||!get('topicos')||!(Number(get('aulas'))>0))){status.textContent='Informe série, disciplina, quantidade de aulas e conteúdo.';return;}
+    if(kind==='planejamento'&&(!get('ano')||!get('topicos')||!(Number(get('aulas'))>0))){status.textContent='Escolha a série e informe quantidade de aulas e conteúdo.';return;}
     if(kind!=='planejamento'&&!Object.keys(data).length){status.textContent='Preencha ao menos o tema ou conteúdo.';return;}
     try{
       button.disabled=true;button.textContent='Gerando com IA...';status.textContent='Relacionando o conteúdo às referências e organizando as aulas...';download.disabled=true;
@@ -124,7 +123,7 @@
       }
       const response=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:requestBody});
       const result=await response.json().catch(()=>({}));if(!response.ok||!result.success||!result.texto)throw new Error(result.error||'Não foi possível gerar o material.');
-      const meta=[get('ano'),get('area'),get('bimestre')].filter(Boolean).join(' · ');
+      const meta=[get('ano'),kind==='planejamento'?'Matemática':'',get('bimestre')].filter(Boolean).join(' · ');
       let body;
       if(kind==='planejamento'){
         const blocks=result.texto.split(/(?=^##\s*Aula\s+\d+)/gim).filter(x=>/^##\s*Aula\s+\d+/im.test(x.trim()));
