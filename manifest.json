@@ -1,0 +1,10 @@
+{
+  "name": "Meu Assistente Pedagógico",
+  "short_name": "Assistente Pedagógico",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f7f8fc",
+  "theme_color": "#f7f8fc",
+  "description": "Seu espaço pessoal de organização docente",
+  "icons": []
+}

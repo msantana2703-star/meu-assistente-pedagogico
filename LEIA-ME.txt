@@ -1,0 +1,71 @@
+MEU ASSISTENTE PEDAGÓGICO — VERSÃO 0.6
+
+ETAPA 1 — Interface inicial
+ETAPA 2 — Estrutura preparada para Google Drive (OAuth depende de Client ID e autorização).
+ETAPA 3 — Biblioteca local de jogos HTML.
+
+BIBLIOTECA DE JOGOS
+- Abra Jogos educativos.
+- Informe um nome (opcional), escolha a disciplina e selecione um arquivo .html/.htm.
+- Clique em Adicionar à biblioteca.
+- Use Jogar para abrir em uma janela isolada, Salvar cópia para exportar ou Excluir para remover.
+- Os jogos ficam guardados no armazenamento IndexedDB deste navegador e dispositivo. Ainda não sincronizam com o Google Drive.
+- Limite por arquivo: 5 MB. Recomenda-se HTML autocontido. Jogos com dependências de pastas/arquivos externos podem não funcionar nesta versão.
+- O jogo é executado em iframe sandbox sem acesso à origem principal do aplicativo.
+
+TESTAR
+Extraia o ZIP e abra index.html. Para instalar como PWA e testar Service Worker, publique/execute em hospedagem HTTP ou HTTPS.
+A conexão real ao Google Drive ainda depende de configurar o projeto OAuth no Google Cloud.
+
+
+ETAPA 4 — FERRAMENTAS PEDAGÓGICAS
+
+Foram adicionados geradores locais para:
+- Planejamento de aula com periodicidade, série/ano, área, disciplina, bimestre, habilidades BNCC, conteúdos, páginas de referência, objetivos, metodologia, recursos e avaliação.
+- Sequência didática.
+- Prova ou simulado com questões e gabarito opcional.
+- Atividade para impressão.
+- Mapa mental simples.
+- Flashcards (uma linha por cartão, frente | verso).
+- Infográfico em blocos de informação.
+- Apresentação HTML em formato de slides (separe os slides com uma linha contendo ---).
+
+COMO USAR
+1. Abra Planejamentos, Avaliações ou Materiais didáticos.
+2. Escolha o tipo de material e preencha os campos.
+3. Clique em Gerar material.
+4. Use Baixar HTML para guardar o arquivo. O arquivo pode ser aberto no navegador e impresso.
+
+LIMITAÇÃO IMPORTANTE
+Estes geradores formatam as informações que o professor fornece; não produzem conteúdo pedagógico automaticamente por IA. Não há ainda banco oficial integrado de habilidades BNCC: o campo aceita códigos e descrições inseridos pelo professor. A integração com IA e o armazenamento no Google Drive ficam para etapas posteriores.
+
+
+ETAPA 5 — ACOMPANHAMENTO PEDAGÓGICO
+
+Foram adicionados modelos editáveis para relatório pedagógico, diagnóstico de aprendizagem, plano de recuperação e PEI (rascunho). Preencha os campos, gere a pré-visualização e baixe o HTML para revisar, imprimir ou arquivar.
+
+Os modelos não substituem os registros oficiais da escola nem avaliação da equipe pedagógica. No PEI, insira somente informações necessárias e autorizadas, mantendo os dados dos estudantes protegidos.
+
+
+BIBLIOTECA REVISA GOIÁS — NOVA FUNCIONALIDADE
+1. Abra a área “Biblioteca Revisa Goiás”.
+2. Informe ano, bimestre, série e disciplina do PDF.
+3. Selecione o PDF oficial do material do professor e clique em “Importar e extrair habilidades”.
+4. O aplicativo lê as páginas, identifica códigos de habilidades e guarda as descrições e a página de origem.
+5. No Planejamento, preencha série, disciplina e bimestre. As habilidades cadastradas correspondentes aparecerão para seleção.
+6. As habilidades marcadas serão incluídas no planejamento gerado, com código e página do PDF.
+
+OBSERVAÇÕES IMPORTANTES
+- A extração de texto usa PDF.js carregado pela internet.
+- PDFs digitalizados como imagens, sem camada de texto, precisam de OCR e não serão lidos nesta versão.
+- A extração é automática, mas deve ser conferida: códigos próximos de tabelas ou colunas podem precisar de correção.
+- O PDF e o índice extraído são guardados no IndexedDB deste navegador/dispositivo. Se o Google Drive estiver conectado no momento da importação, o PDF também é enviado para a pasta “Biblioteca Revisa Goiás”. A sincronização do índice extraído entre dispositivos ainda não está implementada.
+- O arquivo Revisa Goiás da 2ª série / 4º bimestre de 2026 que já existe na biblioteca do ChatGPT não é automaticamente transferido para este aplicativo. Para cadastrá-lo, baixe-o no dispositivo e importe-o uma única vez na Biblioteca Revisa Goiás.
+
+
+ETAPA 6 — CONSOLIDAÇÃO E TESTES ESTÁTICOS
+- Atualizado o cache PWA para incluir revisa.js.
+- Atualizada a identificação de versão na interface.
+- Criado método interno para enviar PDFs à subpasta Biblioteca Revisa Goiás quando o Drive estiver conectado.
+- A conexão OAuth continua dependendo do Client ID configurado pelo usuário no Google Cloud.
+- O índice de habilidades continua local neste estágio; sincronização entre dispositivos ainda não está pronta.

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>Meu Assistente Pedagógico</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">MP</div>
+        <div><strong>Meu Assistente</strong><span>Pedagógico</span></div>
+      </div>
+      <div class="nav-label">MENU PRINCIPAL</div>
+      <nav class="nav">
+        <button class="nav-item active" data-page="inicio"><span class="nav-icon">⌂</span>Início</button>
+        <button class="nav-item" data-page="planejamento"><span class="nav-icon">▤</span>Planejamentos</button>
+        <button class="nav-item" data-page="avaliacoes"><span class="nav-icon">☑</span>Avaliações</button>
+        <button class="nav-item" data-page="materiais"><span class="nav-icon">▧</span>Materiais didáticos</button>
+        <button class="nav-item" data-page="jogos"><span class="nav-icon">♧</span>Jogos educativos</button>
+        <button class="nav-item" data-page="acompanhamento"><span class="nav-icon">◷</span>Acompanhamento</button>
+        <button class="nav-item" data-page="revisa"><span class="nav-icon">▣</span>Biblioteca Revisa Goiás</button>
+        <button class="nav-item" data-page="drive"><span class="nav-icon">☁</span>Google Drive</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="drive-status drive-status-button" data-go="drive"><span class="status-dot" id="driveDot"></span><div><b>Google Drive</b><small id="driveMiniStatus">Configuração pendente</small></div></button>
+        <div class="version">Versão 0.6 · Revisa Goiás</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">☰</button>
+        <div class="breadcrumb">Meu espaço <span>/</span> <b id="crumb">Início</b></div>
+        <div class="top-actions"><span class="today" id="today"></span><div class="avatar">M</div></div>
+      </header>
+
+      <section class="page active" id="page-inicio">
+        <div class="welcome">
+          <div>
+            <div class="eyebrow">SEU ESPAÇO DE TRABALHO</div>
+            <h1>Olá! Vamos organizar suas aulas?</h1>
+            <p>Crie, reúna e encontre seus materiais pedagógicos em um só lugar.</p>
+          </div>
+          <div class="welcome-art" aria-hidden="true"><div class="sun"></div><div class="book book-one"></div><div class="book book-two"></div><div class="pencil"></div></div>
+        </div>
+
+        <div class="section-heading"><div><h2>Acesso rápido</h2><p>Comece por uma das áreas do aplicativo.</p></div></div>
+        <div class="quick-grid">
+          <button class="quick-card lilac" data-go="planejamento"><span class="quick-icon">▤</span><b>Planejamentos</b><small>Planos de aula e sequências didáticas</small><span class="card-arrow">↗</span></button>
+          <button class="quick-card peach" data-go="avaliacoes"><span class="quick-icon">☑</span><b>Avaliações</b><small>Provas, simulados e revisões</small><span class="card-arrow">↗</span></button>
+          <button class="quick-card mint" data-go="materiais"><span class="quick-icon">▧</span><b>Materiais didáticos</b><small>Atividades, slides e infográficos</small><span class="card-arrow">↗</span></button>
+          <button class="quick-card blue" data-go="jogos"><span class="quick-icon">♧</span><b>Jogos educativos</b><small>Organize e execute seus jogos HTML</small><span class="card-arrow">↗</span></button>
+        </div>
+
+        <div class="section-heading lower"><div><h2>Seu ambiente</h2><p>Uma visão geral das ferramentas disponíveis.</p></div></div>
+        <div class="overview-grid">
+          <div class="overview-card"><div class="overview-icon purple">▣</div><div><b>6 áreas de trabalho</b><small>Organização por finalidade</small></div></div>
+          <div class="overview-card"><div class="overview-icon orange">☁</div><div><b>Arquivos no Drive</b><small>Drive aguardando autorização</small></div></div>
+          <div class="overview-card"><div class="overview-icon green">⌁</div><div><b>Uso no computador e celular</b><small>Interface adaptável</small></div></div>
+        </div>
+        <div class="notice"><span>✦</span><div><b>Estamos começando pelo essencial.</b><p>Esta é a primeira versão da interface. As ferramentas serão ativadas gradualmente, etapa por etapa.</p></div></div>
+      </section>
+
+      <section class="page" id="page-planejamento">
+        <div class="page-intro"><div class="eyebrow">ORGANIZAÇÃO PEDAGÓGICA</div><h1>Planejamentos</h1><p>Prepare suas aulas e organize suas sequências didáticas.</p></div>
+        <div class="module-grid">
+          <article class="module-card"><span class="module-symbol lilac-bg">▤</span><h3>Plano de aula</h3><p>Estruture objetivos, conteúdos, metodologia e avaliação.</p><span class="coming">Disponível em etapa futura</span></article>
+          <article class="module-card"><span class="module-symbol blue-bg">≋</span><h3>Sequência didática</h3><p>Organize uma sequência de aulas conectadas.</p><span class="coming">Disponível em etapa futura</span></article>
+        </div>
+      </section>
+      <section class="page" id="page-avaliacoes">
+        <div class="page-intro"><div class="eyebrow">VERIFICAÇÃO DA APRENDIZAGEM</div><h1>Avaliações</h1><p>Crie instrumentos para acompanhar o que seus alunos aprenderam.</p></div>
+        <div class="module-grid">
+          <article class="module-card"><span class="module-symbol peach-bg">☑</span><h3>Provas e simulados</h3><p>Monte avaliações com questões e diferentes níveis de dificuldade.</p><span class="coming">Disponível em etapa futura</span></article>
+          <article class="module-card"><span class="module-symbol mint-bg">⌕</span><h3>Revisão para avaliações</h3><p>Prepare revisões direcionadas aos conteúdos estudados.</p><span class="coming">Disponível em etapa futura</span></article>
+        </div>
+      </section>
+      <section class="page" id="page-materiais">
+        <div class="page-intro"><div class="eyebrow">CRIAÇÃO E ORGANIZAÇÃO</div><h1>Materiais didáticos</h1><p>Reúna os recursos que você utiliza em sala de aula.</p></div>
+        <div class="module-grid">
+          <article class="module-card"><span class="module-symbol lilac-bg">▧</span><h3>Atividades ilustradas</h3><p>Folhas de atividades prontas para impressão.</p><span class="coming">Disponível em etapa futura</span></article>
+          <article class="module-card"><span class="module-symbol blue-bg">▦</span><h3>Slides e infográficos</h3><p>Materiais visuais para apoiar suas explicações.</p><span class="coming">Disponível em etapa futura</span></article>
+          <article class="module-card"><span class="module-symbol peach-bg">⌘</span><h3>Mapas mentais e flashcards</h3><p>Recursos de síntese e revisão de conteúdos.</p><span class="coming">Disponível em etapa futura</span></article>
+        </div>
+      </section>
+      <section class="page" id="page-jogos">
+        <div class="page-intro"><div class="eyebrow">APRENDER BRINCANDO</div><h1>Jogos educativos</h1><p>Adicione seus jogos HTML, organize por disciplina e abra para jogar.</p></div>
+        <div class="games-layout">
+          <div class="games-add-panel">
+            <div class="games-panel-title"><span class="module-symbol lilac-bg">＋</span><div><h2>Adicionar jogo</h2><p>Selecione um arquivo HTML que esteja salvo no seu dispositivo.</p></div></div>
+            <label class="field-label" for="gameTitle">Nome do jogo</label>
+            <input class="text-field" id="gameTitle" type="text" maxlength="70" placeholder="Ex.: Desafio das frações">
+            <label class="field-label" for="gameSubject">Disciplina</label>
+            <select class="text-field" id="gameSubject"><option>Matemática</option><option>Física</option><option>Química</option><option>Ciências</option><option>Interdisciplinar</option><option>Outro</option></select>
+            <label class="field-label" for="gameFile">Arquivo do jogo (.html ou .htm)</label>
+            <input class="game-file-input" id="gameFile" type="file" accept=".html,.htm,text/html">
+            <button class="primary-btn" id="addGame">Adicionar à biblioteca</button>
+            <p class="field-help">Nesta versão, prefira jogos em um único arquivo HTML. Jogos que dependem de pastas externas, imagens ou outros arquivos podem precisar de adaptação.</p>
+            <div class="drive-sync-note">☁ A biblioteca fica salva neste navegador. A sincronização com o Google Drive será ligada em uma etapa posterior.</div>
+          </div>
+          <div class="games-library-panel">
+            <div class="games-library-heading"><div><h2>Minha biblioteca</h2><p id="gameCount">Nenhum jogo adicionado ainda</p></div><span class="library-icon">♧</span></div>
+            <div class="games-filters"><input class="text-field" id="gameSearch" type="search" placeholder="Buscar jogo..."><select class="text-field" id="gameFilter"><option value="Todos">Todas as disciplinas</option><option>Matemática</option><option>Física</option><option>Química</option><option>Ciências</option><option>Interdisciplinar</option><option>Outro</option></select></div>
+            <div class="games-list" id="gamesList"><div class="games-empty"><div>♧</div><b>Sua biblioteca está vazia</b><p>Adicione um arquivo HTML para começar a reunir seus jogos aqui.</p></div></div>
+          </div>
+        </div>
+      </section>
+      <div class="game-player" id="gamePlayer" aria-hidden="true">
+        <div class="game-player-bar"><div><b id="playingTitle">Jogo educativo</b><small id="playingSubject"></small></div><button class="secondary-btn" id="closeGame">Fechar jogo ✕</button></div>
+        <iframe id="gameFrame" title="Jogo educativo" sandbox="allow-scripts allow-forms allow-pointer-lock" referrerpolicy="no-referrer"></iframe>
+      </div>
+      <section class="page" id="page-acompanhamento">
+        <div class="page-intro"><div class="eyebrow">OLHAR PEDAGÓGICO</div><h1>Acompanhamento</h1><p>Organize registros e ações para apoiar a aprendizagem dos estudantes.</p></div>
+        <div class="module-grid">
+          <article class="module-card"><span class="module-symbol mint-bg">◷</span><h3>Relatórios pedagógicos</h3><p>Registre observações e relatos sobre a aprendizagem.</p><span class="coming">Disponível em etapa futura</span></article>
+          <article class="module-card"><span class="module-symbol peach-bg">◎</span><h3>Diagnóstico e recuperação</h3><p>Identifique dificuldades e organize intervenções.</p><span class="coming">Disponível em etapa futura</span></article>
+          <article class="module-card"><span class="module-symbol lilac-bg">✳</span><h3>AEE e PEI</h3><p>Organize adaptações e planos individualizados.</p><span class="coming">Disponível em etapa futura</span></article>
+        </div>
+      </section>
+
+
+      <section class="page" id="page-revisa">
+        <div class="page-intro"><div class="eyebrow">BIBLIOTECA DE REFERÊNCIA</div><h1>Biblioteca Revisa Goiás</h1><p>Envie cada PDF uma vez. O aplicativo extrai as habilidades e guarda a referência da página.</p></div>
+        <div class="revisa-grid">
+          <div class="revisa-panel">
+            <h2>Adicionar material</h2><p class="revisa-muted">Informe os dados da publicação e selecione o PDF oficial do professor.</p>
+            <label class="field-label" for="revisaYear">Ano do material</label><input class="text-field" id="revisaYear" type="number" min="2020" max="2035" value="2026">
+            <label class="field-label" for="revisaBimester">Bimestre</label><select class="text-field" id="revisaBimester"><option>1º Bimestre</option><option>2º Bimestre</option><option>3º Bimestre</option><option selected>4º Bimestre</option></select>
+            <label class="field-label" for="revisaGrade">Série / ano</label><select class="text-field" id="revisaGrade"><option>6º ano</option><option>7º ano</option><option>8º ano</option><option>9º ano</option><option>1ª série</option><option selected>2ª série</option><option>3ª série</option></select>
+            <label class="field-label" for="revisaSubject">Disciplina</label><select class="text-field" id="revisaSubject"><option>Matemática</option><option>Língua Portuguesa</option><option>Ciências da Natureza</option><option>Ciências Humanas</option></select>
+            <label class="field-label" for="revisaPdf">Arquivo PDF</label><input class="game-file-input" id="revisaPdf" type="file" accept="application/pdf,.pdf">
+            <button class="primary-btn" id="importRevisa">Importar e extrair habilidades</button>
+            <p class="field-help">A leitura é feita no seu navegador. O arquivo e os dados ficam neste dispositivo até a integração com o Google Drive ser configurada.</p>
+            <div id="revisaImportStatus" class="revisa-status" aria-live="polite"></div>
+          </div>
+          <div class="revisa-panel">
+            <div class="revisa-head"><div><h2>Materiais cadastrados</h2><p class="revisa-muted" id="revisaCount">Nenhum material importado.</p></div><span class="library-icon">▣</span></div>
+            <div id="revisaMaterials" class="revisa-materials"><div class="games-empty"><div>▣</div><b>Biblioteca vazia</b><p>Importe o PDF do Revisa Goiás para começar.</p></div></div>
+          </div>
+        </div>
+        <div class="revisa-panel revisa-search-panel">
+          <h2>Habilidades extraídas</h2><p class="revisa-muted">Filtre pela série, disciplina e bimestre. Confira a página e marque as habilidades que deseja usar no planejamento.</p>
+          <div class="revisa-filters"><select class="text-field" id="revisaFilterGrade"><option value="">Todas as séries</option><option>6º ano</option><option>7º ano</option><option>8º ano</option><option>9º ano</option><option>1ª série</option><option>2ª série</option><option>3ª série</option></select><select class="text-field" id="revisaFilterSubject"><option value="">Todas as disciplinas</option><option>Matemática</option><option>Língua Portuguesa</option><option>Ciências da Natureza</option><option>Ciências Humanas</option></select><select class="text-field" id="revisaFilterBimester"><option value="">Todos os bimestres</option><option>1º Bimestre</option><option>2º Bimestre</option><option>3º Bimestre</option><option>4º Bimestre</option></select></div>
+          <div id="revisaSkills" class="revisa-skills"><p class="revisa-muted">As habilidades aparecerão aqui após a importação de um PDF.</p></div>
+        </div>
+      </section>
+      <section class="page" id="page-drive">
+        <div class="page-intro"><div class="eyebrow">ARQUIVOS E BACKUP</div><h1>Google Drive</h1><p>Conecte sua conta para guardar e acessar seus materiais pedagógicos.</p></div>
+        <div class="drive-panel">
+          <div class="drive-panel-head"><div class="drive-cloud">☁</div><div><h2>Conexão com o Google Drive</h2><p id="driveStatusText">Ainda não conectado. A configuração inicial será feita quando você estiver no computador.</p></div></div>
+          <div class="setup-note"><b>Configuração inicial necessária</b><p>O Google exige um identificador de aplicativo (Client ID) para autorizar o acesso. Ele será configurado uma única vez. Não informe sua senha do Google aqui.</p></div>
+          <label class="field-label" for="googleClientId">Google OAuth Client ID</label>
+          <input class="text-field" id="googleClientId" type="text" placeholder="Cole aqui o Client ID quando fizermos a configuração" autocomplete="off">
+          <div class="drive-actions"><button class="primary-btn" id="saveClientId">Salvar configuração</button><button class="secondary-btn" id="connectDrive" disabled>Conectar Google Drive</button></div>
+          <p class="field-help" id="driveHelp">Nenhuma credencial foi configurada. O campo aceita apenas o Client ID público do aplicativo.</p>
+        </div>
+        <div class="drive-panel drive-files-panel">
+          <div class="drive-files-title"><div><h2>Pastas do aplicativo</h2><p>Serão criadas dentro de uma pasta principal no seu Drive.</p></div><button class="secondary-btn" id="createDriveFolders" disabled>Criar estrutura</button></div>
+          <div class="folder-list" id="driveFolderList">
+            <div class="folder-row"><span>📁</span><b>Meu Assistente Pedagógico</b><small>Aguardando conexão</small></div>
+            <div class="folder-row sub"><span>📁</span><b>Atividades · Provas e Simulados · Planejamentos</b></div>
+            <div class="folder-row sub"><span>📁</span><b>Jogos HTML · Slides e Infográficos</b></div>
+            <div class="folder-row sub"><span>📁</span><b>Relatórios · AEE e PEI · Banco de Materiais</b></div>
+          </div>
+          <div class="upload-row"><label class="field-label" for="driveFile">Salvar um arquivo no Drive</label><input id="driveFile" type="file"><button class="secondary-btn" id="uploadDriveFile" disabled>Enviar arquivo</button></div>
+          <div id="driveMessage" class="drive-message" aria-live="polite"></div>
+        </div>
+      </section>
+      <footer>Meu Assistente Pedagógico <span>·</span> Seu espaço de organização docente</footer>
+    </main>
+  </div>
+  <div class="mobile-scrim" id="scrim"></div>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="https://apis.google.com/js/api.js" async defer></script>
+  <script src="app.js"></script>
+  <script src="drive.js"></script>
+  <script src="games.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="pedagogia.js"></script>
+  <script src="revisa.js"></script>
+  <script src="acompanhamento.js"></script>
+</body>
+</html>
