@@ -37,13 +37,28 @@
     const el=$('plannerSourceStatus'); if(!el) return;
     el.textContent=(!get('ano')||!get('area'))?'Informe série e disciplina. As referências compatíveis serão consultadas automaticamente.':'Pronto para relacionar habilidades curriculares e, quando houver material cadastrado, referências do Revisa Goiás. Nenhuma seleção manual será necessária.';
   }
+  function rankReferences(items, topic, limit) {
+    const stop=new Set(['para','com','sem','sobre','entre','dos','das','que','uma','uns','por','nas','nos','ano','serie','aula','aulas','de','da','do','e','ou','em','no','na','as','os','ao','aos','um','uma']);
+    const terms=String(topic||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').match(/[a-z0-9]+/g)||[];
+    const keywords=[...new Set(terms.filter(x=>x.length>2&&!stop.has(x)))];
+    return items.map(item=>{
+      const text=String(item.habilidade||item.objetivo_aprendizagem||item.description||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
+      const code=String(item.codigo||item.code||'').toLowerCase();
+      let score=keywords.reduce((n,k)=>n+(text.includes(k)?(k.length>5?3:2):0),0);
+      if(keywords.length && keywords.every(k=>text.includes(k))) score+=5;
+      if(keywords.some(k=>code.includes(k))) score+=1;
+      return {item,score};
+    }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,limit).map(x=>x.item);
+  }
   async function plannerReferenceContext(){
-    const grade=get('ano'), area=get('area');
+    const grade=get('ano'), area=get('area'), topic=get('topicos');
     if(!area.toLowerCase().includes('matem')) return {curriculum:[],revisa:[],note:'O banco curricular integrado contém apenas Matemática. Não invente códigos ou referências de outras disciplinas.'};
     const db=await loadCurriculum();
-    const records=[...(db.curriculo.ensino_fundamental||[]).filter(x=>gradeMatches(x,grade)),...(db.curriculo.ensino_medio_habilidades_bncc||[]).filter(x=>gradeMatches(x,grade)),...(db.curriculo.ensino_medio_objetivos_goias||[]).filter(x=>gradeMatches(x,grade))];
-    const revisa=window.RevisaLibrary?await window.RevisaLibrary.getSkills({grade,subject:'Matemática',bimester:get('bimestre')}):[];
-    return {curriculum:records.map(x=>({codigo:x.codigo,descricao:x.habilidade||x.objetivo_aprendizagem,origem:x.origem,ano_serie:x.ano_serie,status_revisao:x.status_revisao,pagina_pdf:x.pagina_pdf})),revisa:revisa.map(x=>({codigo:x.code,descricao:x.description,pagina_pdf:x.page,material:x.material,ano_serie:x.grade,bimestre:x.bimester})),note:'Relacione automaticamente apenas referências semanticamente ligadas ao tema. Banco curricular em revisão. Não invente códigos, descritores, páginas, grupos ou atividades.'};
+    const all=[...(db.curriculo.ensino_fundamental||[]).filter(x=>gradeMatches(x,grade)),...(db.curriculo.ensino_medio_habilidades_bncc||[]).filter(x=>gradeMatches(x,grade)),...(db.curriculo.ensino_medio_objetivos_goias||[]).filter(x=>gradeMatches(x,grade))];
+    const records=rankReferences(all,topic,12);
+    const allRevisa=window.RevisaLibrary?await window.RevisaLibrary.getSkills({grade,subject:'Matemática',bimester:get('bimestre')}):[];
+    const revisa=rankReferences(allRevisa.map(x=>({codigo:x.code,habilidade:x.description,pagina_pdf:x.page,material:x.material,ano_serie:x.grade,bimestre:x.bimester,origem:'Revisa Goiás'})),topic,8);
+    return {curriculum:records.map(x=>({codigo:x.codigo,descricao:String(x.habilidade||x.objetivo_aprendizagem||'').slice(0,520),origem:x.origem,ano_serie:x.ano_serie,status_revisao:x.status_revisao,pagina_pdf:x.pagina_pdf})),revisa:revisa.map(x=>({codigo:x.codigo,descricao:String(x.habilidade||'').slice(0,520),pagina_pdf:x.pagina_pdf,material:x.material,ano_serie:x.ano_serie,bimestre:x.bimestre})),note:'Referências filtradas automaticamente por série e proximidade com o tema. Banco curricular em revisão. Use somente os itens fornecidos; não invente códigos, descritores, páginas, grupos ou atividades.'};
   }
   const pageIntro = (title, desc) => `<div class="page-intro"><div class="eyebrow">CRIAÇÃO PEDAGÓGICA</div><h1>${title}</h1><p>${desc}</p></div>`;
   function mount(id, title, desc, defaultKind) {
