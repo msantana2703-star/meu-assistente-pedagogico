@@ -7,7 +7,7 @@
     ['atividade','Atividade para impressão'],['mapa','Mapa mental'],['flashcards','Flashcards'],['infografico','Infográfico'],['slides','Apresentação de slides']
   ];
   const fields = {
-    planejamento: [['ano','Série / ano','select','6º ano|7º ano|8º ano|9º ano|1ª série do Ensino Médio|2ª série do Ensino Médio|3ª série do Ensino Médio'],['bimestre','Bimestre','select','1º Bimestre|2º Bimestre|3º Bimestre|4º Bimestre'],['aulas','Quantidade de aulas','number','15'],['topicos','Conteúdo / tema','text','Ex.: Números racionais e operações'],['orientacoes','Orientações adicionais (opcional)','textarea','Ex.: priorizar atividades práticas e resolução de problemas']],
+    planejamento: [['ano','Série / ano','select','6º ano|7º ano|8º ano|9º ano|1ª série do Ensino Médio|2ª série do Ensino Médio|3ª série do Ensino Médio'],['bimestre','Bimestre','select','1º Bimestre|2º Bimestre|3º Bimestre|4º Bimestre'],['aulas','Quantidade de aulas','number','15'],['topicos','Conteúdos','content-picker','Selecione um ou mais conteúdos'],['orientacoes','Orientações adicionais (opcional)','textarea','Ex.: priorizar atividades práticas e resolução de problemas']],
     sequencia: [['ano','Série / ano','text','Ex.: 7º ano'],['disciplina','Disciplina','text','Ex.: Matemática'],['topicos','Tema da sequência','text','Tema central'],['aulas','Quantidade de aulas','number','4'],['objetivos','Objetivos','textarea','Objetivos da sequência'],['metodologia','Etapas / atividades','textarea','Descreva as atividades em ordem'],['avaliacao','Avaliação','textarea','Como acompanhar a aprendizagem?']],
     avaliacao: [['titulo','Título da avaliação','text','Ex.: Avaliação de Matemática'],['ano','Série / ano','text','Ex.: 8º ano'],['disciplina','Disciplina','text','Matemática'],['topicos','Conteúdos avaliados','text','Conteúdos separados por vírgula'],['instrucoes','Instruções aos estudantes','textarea','Leia atentamente cada questão.'],['questoes','Questões','textarea','Digite cada questão, separando-as por uma linha em branco.'],['gabarito','Gabarito (opcional)','textarea','Respostas esperadas']],
     atividade: [['titulo','Título da atividade','text','Ex.: Revisão de polígonos'],['ano','Série / ano','text','Ex.: 7º ano'],['disciplina','Disciplina','text','Matemática'],['topicos','Conteúdo','text','Tema da atividade'],['instrucoes','Orientações','textarea','Leia e resolva as questões.'],['questoes','Atividades / questões','textarea','Digite os enunciados e exercícios.']],
@@ -19,6 +19,7 @@
   const fieldHTML = ([id,label,type,placeholder]) => {
     const common = `id="f-${id}" name="${id}"`;
     if (type === 'select') return `<label class="field-label" for="f-${id}">${label}</label><select class="text-field" ${common}>${placeholder.split('|').map(v=>`<option>${escapeHTML(v)}</option>`).join('')}</select>`;
+    if (type === 'content-picker') return `<label class="field-label">${label}</label><div id="plannerContentPicker" class="planner-content-picker"><p class="planner-content-empty">Escolha a série e o bimestre para carregar os conteúdos disponíveis.</p></div><input class="text-field planner-custom-content" id="f-topicos-custom" type="text" placeholder="Outro conteúdo (opcional)">`;
     if (type === 'textarea') return `<label class="field-label" for="f-${id}">${label}</label><textarea class="text-field tool-textarea" ${common} placeholder="${escapeHTML(placeholder)}"></textarea>`;
     return `<label class="field-label" for="f-${id}">${label}</label><input class="text-field" ${common} type="${type}" placeholder="${escapeHTML(placeholder)}">`;
   };
@@ -33,6 +34,39 @@
     const n=(g.match(/[1-9]/)||[])[0];
     return !!n && (r.includes(n+'º ano') || r.includes(n+' ano') || r.includes(n+'ª serie') || r.includes(n+'a serie') || r.includes(n+' serie'));
   };
+  function plannerContentOptions(grade,bimester,db){
+    const g=normGrade(grade), b=normGrade(bimester);
+    const revisa=(db.revisa_goias?.habilidades||[]).filter(x=>normGrade(x.ano_serie)===g&&normGrade(x.bimestre)===b&&x.disciplina==='Matemática');
+    if(revisa.length && g.includes('2') && b.includes('4')){
+      return [
+        'Perímetro de figuras planas',
+        'Áreas de figuras planas (quadriláteros, triângulos e círculos)',
+        'Características dos sólidos geométricos: prismas, pirâmides e corpos redondos',
+        'Áreas totais e volumes de prismas, pirâmides e corpos redondos',
+        'Faces, vértices e arestas de prismas e pirâmides',
+        'Medidas de grandezas e conversões: comprimento, capacidade, massa, tempo e volume',
+        'Capacidade de recipientes e equivalências entre litro e unidades cúbicas',
+        'Circunferência e área do círculo',
+        'Princípio de Cavalieri',
+        'Polinômios associados a modelos geométricos',
+        'Problemas com medidas de grandezas em situações cotidianas e comunitárias'
+      ];
+    }
+    const imported=window.RevisaLibrary?await window.RevisaLibrary.getSkills({subject:'Matemática',bimester}):[];
+    const matching=imported.filter(x=>normGrade(x.grade)===g);
+    return [...new Set(matching.map(x=>String(x.description||'').trim()).filter(Boolean))];
+  }
+  async function renderPlannerContentPicker(){
+    const host=$('plannerContentPicker'); if(!host)return;
+    const grade=get('ano'), bimester=get('bimestre');
+    if(!grade||!bimester){host.innerHTML='<p class="planner-content-empty">Escolha a série e o bimestre para carregar os conteúdos disponíveis.</p>';return;}
+    try{
+      const db=await loadCurriculum();
+      const options=await plannerContentOptions(grade,bimester,db);
+      if(!options.length){host.innerHTML='<p class="planner-content-empty">Ainda não há conteúdos do Revisa cadastrados para essa combinação. Importe o PDF correspondente na Biblioteca Revisa Goiás ou informe outro conteúdo abaixo.</p>';return;}
+      host.innerHTML=options.map((value,i)=>'<label class="planner-content-option"><input type="checkbox" name="planner-content" value="'+escapeHTML(value)+'"><span>'+escapeHTML(value)+'</span></label>').join('');
+    }catch(error){host.innerHTML='<p class="planner-content-empty">Não foi possível carregar os conteúdos. Você pode informar o tema manualmente abaixo.</p>';}
+  }
   function updatePlannerSourceStatus(){
     const el=$('plannerSourceStatus'); if(!el) return;
     el.textContent=!get('ano')?'Escolha a série. As referências de Matemática serão relacionadas automaticamente ao conteúdo informado.':'Pronto para relacionar habilidades curriculares de Matemática e, quando houver material cadastrado, referências do Revisa Goiás.';
@@ -64,7 +98,7 @@
     const el = $(id); if (!el) return;
     el.innerHTML = pageIntro(title,desc) + `<div class="creator-layout"><div class="creator-form"><div class="creator-form-head"><span class="module-symbol lilac-bg">✦</span><div><h2>Configurar material</h2><p>Informe os dados básicos. A IA elaborará o material completo para você revisar.</p></div></div><label class="field-label" for="toolType">Tipo de material</label><select class="text-field" id="toolType">${toolOptions.map(([v,l])=>`<option value="${v}" ${v===defaultKind?'selected':''}>${l}</option>`).join('')}</select><div id="toolFields"></div><button class="primary-btn" id="generateMaterial">Gerar material</button><p class="field-help">A geração é feita por IA. Confira habilidades, datas e informações antes de utilizar.</p></div><div class="creator-preview"><div class="preview-head"><div><h2>Pré-visualização</h2><p id="previewStatus">Seu material aparecerá aqui.</p></div><button class="secondary-btn" id="downloadMaterial" disabled>Baixar HTML</button></div><iframe id="materialPreview" title="Pré-visualização do material" sandbox="allow-same-origin"></iframe></div></div>`;
     const type = $("toolType");
-    const renderFields = () => { const isPlan=type.value==='planejamento'; $("toolFields").innerHTML = (fields[type.value] || []).map(fieldHTML).join('') + (isPlan ? '<div id="plannerSourceStatus" class="planner-source-status">As referências curriculares serão relacionadas automaticamente ao gerar o planejamento.</div>' : ''); if(isPlan){ ['f-ano','f-bimestre'].forEach(id => $(id)?.addEventListener('change', updatePlannerSourceStatus)); updatePlannerSourceStatus(); } };
+    const renderFields = () => { const isPlan=type.value==='planejamento'; $("toolFields").innerHTML = (fields[type.value] || []).map(fieldHTML).join('') + (isPlan ? '<div id="plannerSourceStatus" class="planner-source-status">As referências curriculares serão relacionadas automaticamente ao gerar o planejamento.</div>' : ''); if(isPlan){ ['f-ano','f-bimestre'].forEach(id => $(id)?.addEventListener('change', () => { updatePlannerSourceStatus(); renderPlannerContentPicker(); })); updatePlannerSourceStatus(); renderPlannerContentPicker(); } };
     type.addEventListener('change', renderFields); renderFields();
     $("generateMaterial").addEventListener('click', () => generate(type.value));
   }
@@ -93,7 +127,7 @@
   }
   function collectFields(kind) {
     const data = {};
-    (fields[kind] || []).forEach(([id,label]) => { const value = get(id); if (value) data[label] = value; });
+    (fields[kind] || []).forEach(([id,label]) => { let value = get(id); if(kind==='planejamento'&&id==='topicos'){ const selected=[...document.querySelectorAll('[name="planner-content"]:checked')].map(x=>x.value); const custom=$('f-topicos-custom')?.value?.trim(); value=[...selected,...(custom?[custom]:[])].join('; '); } if (value) data[label] = value; });
     return data;
   }
   async function generate(kind) {
