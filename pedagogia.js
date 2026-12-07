@@ -55,10 +55,10 @@
     if(!area.toLowerCase().includes('matem')) return {curriculum:[],revisa:[],note:'O banco curricular integrado contém apenas Matemática. Não invente códigos ou referências de outras disciplinas.'};
     const db=await loadCurriculum();
     const all=[...(db.curriculo.ensino_fundamental||[]).filter(x=>gradeMatches(x,grade)),...(db.curriculo.ensino_medio_habilidades_bncc||[]).filter(x=>gradeMatches(x,grade)),...(db.curriculo.ensino_medio_objetivos_goias||[]).filter(x=>gradeMatches(x,grade))];
-    const records=rankReferences(all,topic,12);
+    const records=rankReferences(all,topic,4);
     const allRevisa=window.RevisaLibrary?await window.RevisaLibrary.getSkills({grade,subject:'Matemática',bimester:get('bimestre')}):[];
-    const revisa=rankReferences(allRevisa.map(x=>({codigo:x.code,habilidade:x.description,pagina_pdf:x.page,material:x.material,ano_serie:x.grade,bimestre:x.bimester,origem:'Revisa Goiás'})),topic,8);
-    return {curriculum:records.map(x=>({codigo:x.codigo,descricao:String(x.habilidade||x.objetivo_aprendizagem||'').slice(0,520),origem:x.origem,ano_serie:x.ano_serie,status_revisao:x.status_revisao,pagina_pdf:x.pagina_pdf})),revisa:revisa.map(x=>({codigo:x.codigo,descricao:String(x.habilidade||'').slice(0,520),pagina_pdf:x.pagina_pdf,material:x.material,ano_serie:x.ano_serie,bimestre:x.bimestre})),note:'Referências filtradas automaticamente por série e proximidade com o tema. Banco curricular em revisão. Use somente os itens fornecidos; não invente códigos, descritores, páginas, grupos ou atividades.'};
+    const revisa=rankReferences(allRevisa.map(x=>({codigo:x.code,habilidade:x.description,pagina_pdf:x.page,material:x.material,ano_serie:x.grade,bimestre:x.bimester,origem:'Revisa Goiás'})),topic,2);
+    return {curriculum:records.map(x=>({codigo:x.codigo,descricao:String(x.habilidade||x.objetivo_aprendizagem||'').slice(0,260),origem:x.origem,ano_serie:x.ano_serie,status_revisao:x.status_revisao,pagina_pdf:x.pagina_pdf})),revisa:revisa.map(x=>({codigo:x.codigo,descricao:String(x.habilidade||'').slice(0,520),pagina_pdf:x.pagina_pdf,material:x.material,ano_serie:x.ano_serie,bimestre:x.bimestre})),note:'Referências filtradas automaticamente por série e proximidade com o tema. Banco curricular em revisão. Use somente os itens fornecidos; não invente códigos, descritores, páginas, grupos ou atividades.'};
   }
   const pageIntro = (title, desc) => `<div class="page-intro"><div class="eyebrow">CRIAÇÃO PEDAGÓGICA</div><h1>${title}</h1><p>${desc}</p></div>`;
   function mount(id, title, desc, defaultKind) {
@@ -110,7 +110,19 @@
         data['Formato obrigatório da resposta']='Gere exatamente a quantidade de aulas solicitada. Responda em português, em Markdown, com cada aula em um bloco independente. Estrutura de cada bloco: ## Aula N — Título; **Habilidades:** código e descrição das habilidades curriculares mais pertinentes, escolhidas das referências fornecidas; **Conteúdos:** conteúdos específicos; **Matriz SAEB:** descritor relacionado somente se houver correspondência segura; **Revisa:** nome do material, série, bimestre, grupo, atividade e página somente quando esses dados existirem nas referências; **Metodologia:** etapas práticas detalhadas; **Avaliação:** critérios observáveis. Se não houver referência segura, escreva "Não localizado nas fontes disponíveis". Não invente códigos, descritores, páginas, grupos ou atividades. Distribua o conteúdo progressivamente. Não inclua introdução ou conclusão.';
       }
       const apiTypes={planejamento:'planejamento',sequencia:'sequência didática',avaliacao:'avaliação',atividade:'atividade',mapa:'mapa mental',flashcards:'flashcards',infografico:'infográfico',slides:'slides'};
-      const response=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo:apiTypes[kind],dados:data})});
+      let requestData={tipo:apiTypes[kind],dados:data};
+      let requestBody=JSON.stringify(requestData);
+      if(kind==='planejamento'){
+        const byteLength=value=>new TextEncoder().encode(value).length;
+        while(byteLength(requestBody)>5000 && (data['Referências curriculares disponíveis'].curriculum.length||data['Referências curriculares disponíveis'].revisa.length)){
+          const refs=data['Referências curriculares disponíveis'];
+          if(refs.curriculum.length>=refs.revisa.length && refs.curriculum.length) refs.curriculum.pop();
+          else if(refs.revisa.length) refs.revisa.pop();
+          requestBody=JSON.stringify(requestData);
+        }
+        if(byteLength(requestBody)>5000) throw new Error('Os campos preenchidos ainda ultrapassam o limite de envio. Reduza as orientações adicionais ou o texto do conteúdo.');
+      }
+      const response=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:requestBody});
       const result=await response.json().catch(()=>({}));if(!response.ok||!result.success||!result.texto)throw new Error(result.error||'Não foi possível gerar o material.');
       const meta=[get('ano'),get('area'),get('bimestre')].filter(Boolean).join(' · ');
       let body;
