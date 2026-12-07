@@ -42,9 +42,9 @@
       .replace(/^## (.+)$/gm, '<h2>$1</h2>')
       .replace(/^# (.+)$/gm, '<h1>$1</h1>')
       .replace(/^[-*] (.+)$/gm, '<li>$1</li>')
-      .replace(/(?:<li>.*<\\/li>\\n?)+/g, m => '<ul>' + m + '</ul>')
-      .replace(/\\*\\*(.*?)\\*\\*/g, '<strong>$1</strong>')
-      .replace(/\\n/g, '<br>');
+      .replace(/(?:<li>.*<\/li>\n?)+/g, m => '<ul>' + m + '</ul>')
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n/g, '<br>');
   }
   function collectFields(kind) {
     const data = {};
