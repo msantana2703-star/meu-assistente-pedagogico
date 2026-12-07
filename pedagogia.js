@@ -19,7 +19,7 @@
   const fieldHTML = ([id,label,type,placeholder]) => {
     const common = `id="f-${id}" name="${id}"`;
     if (type === 'select') return `<label class="field-label" for="f-${id}">${label}</label><select class="text-field" ${common}>${placeholder.split('|').map(v=>`<option>${escapeHTML(v)}</option>`).join('')}</select>`;
-    if (type === 'content-picker') return `<label class="field-label">${label}</label><div id="plannerContentPicker" class="planner-content-picker"><p class="planner-content-empty">Escolha a série e o bimestre para carregar os conteúdos disponíveis.</p></div><input class="text-field planner-custom-content" id="f-topicos-custom" type="text" placeholder="Outro conteúdo (opcional)">`;
+    if (type === 'content-picker') return `<label class="field-label">${label}</label><label class="field-label planner-mode-label" for="plannerContentMode">Como deseja informar o conteúdo?</label><select class="text-field" id="plannerContentMode"><option value="lista">Selecionar conteúdos da lista</option><option value="manual">Digitar o conteúdo manualmente</option></select><div id="plannerContentPicker" class="planner-content-picker"><p class="planner-content-empty">Escolha a série e o bimestre para carregar os conteúdos disponíveis.</p></div><textarea class="text-field tool-textarea planner-custom-content" id="f-topicos-custom" placeholder="Digite o conteúdo que deseja trabalhar." style="display:none"></textarea>`;
     if (type === 'textarea') return `<label class="field-label" for="f-${id}">${label}</label><textarea class="text-field tool-textarea" ${common} placeholder="${escapeHTML(placeholder)}"></textarea>`;
     return `<label class="field-label" for="f-${id}">${label}</label><input class="text-field" ${common} type="${type}" placeholder="${escapeHTML(placeholder)}">`;
   };
@@ -58,6 +58,10 @@
   }
   async function renderPlannerContentPicker(){
     const host=$('plannerContentPicker'); if(!host)return;
+    const manual=$('plannerContentMode')?.value==='manual';
+    host.style.display=manual?'none':'grid';
+    const custom=$('f-topicos-custom'); if(custom) custom.style.display=manual?'block':'none';
+    if(manual) return;
     const grade=get('ano'), bimester=get('bimestre');
     if(!grade||!bimester){host.innerHTML='<p class="planner-content-empty">Escolha a série e o bimestre para carregar os conteúdos disponíveis.</p>';return;}
     try{
@@ -98,7 +102,7 @@
     const el = $(id); if (!el) return;
     el.innerHTML = pageIntro(title,desc) + `<div class="creator-layout"><div class="creator-form"><div class="creator-form-head"><span class="module-symbol lilac-bg">✦</span><div><h2>Configurar material</h2><p>Informe os dados básicos. A IA elaborará o material completo para você revisar.</p></div></div><label class="field-label" for="toolType">Tipo de material</label><select class="text-field" id="toolType">${toolOptions.map(([v,l])=>`<option value="${v}" ${v===defaultKind?'selected':''}>${l}</option>`).join('')}</select><div id="toolFields"></div><button class="primary-btn" id="generateMaterial">Gerar material</button><p class="field-help">A geração é feita por IA. Confira habilidades, datas e informações antes de utilizar.</p></div><div class="creator-preview"><div class="preview-head"><div><h2>Pré-visualização</h2><p id="previewStatus">Seu material aparecerá aqui.</p></div><button class="secondary-btn" id="downloadMaterial" disabled>Baixar HTML</button></div><iframe id="materialPreview" title="Pré-visualização do material" sandbox="allow-same-origin"></iframe></div></div>`;
     const type = $("toolType");
-    const renderFields = () => { const isPlan=type.value==='planejamento'; $("toolFields").innerHTML = (fields[type.value] || []).map(fieldHTML).join('') + (isPlan ? '<div id="plannerSourceStatus" class="planner-source-status">As referências curriculares serão relacionadas automaticamente ao gerar o planejamento.</div>' : ''); if(isPlan){ ['f-ano','f-bimestre'].forEach(id => $(id)?.addEventListener('change', () => { updatePlannerSourceStatus(); renderPlannerContentPicker(); })); updatePlannerSourceStatus(); renderPlannerContentPicker(); } };
+    const renderFields = () => { const isPlan=type.value==='planejamento'; $("toolFields").innerHTML = (fields[type.value] || []).map(fieldHTML).join('') + (isPlan ? '<div id="plannerSourceStatus" class="planner-source-status">As referências curriculares serão relacionadas automaticamente ao gerar o planejamento.</div>' : ''); if(isPlan){ ['f-ano','f-bimestre'].forEach(id => $(id)?.addEventListener('change', () => { updatePlannerSourceStatus(); renderPlannerContentPicker(); })); $('plannerContentMode')?.addEventListener('change',renderPlannerContentPicker); updatePlannerSourceStatus(); renderPlannerContentPicker(); } };
     type.addEventListener('change', renderFields); renderFields();
     $("generateMaterial").addEventListener('click', () => generate(type.value));
   }
@@ -127,7 +131,7 @@
   }
   function collectFields(kind) {
     const data = {};
-    (fields[kind] || []).forEach(([id,label]) => { let value = get(id); if(kind==='planejamento'&&id==='topicos'){ const selected=[...document.querySelectorAll('[name="planner-content"]:checked')].map(x=>x.value); const custom=$('f-topicos-custom')?.value?.trim(); value=[...selected,...(custom?[custom]:[])].join('; '); } if (value) data[label] = value; });
+    (fields[kind] || []).forEach(([id,label]) => { let value = get(id); if(kind==='planejamento'&&id==='topicos'){ if($('plannerContentMode')?.value==='manual'){ value=$('f-topicos-custom')?.value?.trim()||''; } else { value=[...document.querySelectorAll('[name="planner-content"]:checked')].map(x=>x.value).join('; '); } } if (value) data[label] = value; });
     return data;
   }
   async function generate(kind) {
