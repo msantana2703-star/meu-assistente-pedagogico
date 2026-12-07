@@ -137,7 +137,7 @@
   async function generate(kind) {
     const button=$('generateMaterial'),status=$('previewStatus'),download=$('downloadMaterial'),data=collectFields(kind);
     const title=get('titulo')||(kind==='planejamento'?'Planejamento de aulas':kind==='sequencia'?'Sequência didática':(toolOptions.find(x=>x[0]===kind)?.[1]||'Material pedagógico'));
-    if(kind==='planejamento'&&(!get('ano')||!get('topicos')||!(Number(get('aulas'))>0))){status.textContent='Escolha a série e informe quantidade de aulas e conteúdo.';return;}
+    if(kind==='planejamento'&&(!get('ano')||!data['Conteúdos']||!(Number(get('aulas'))>0))){status.textContent='Confira a série, a quantidade de aulas e selecione pelo menos um conteúdo ou digite o tema.';return;}
     if(kind!=='planejamento'&&!Object.keys(data).length){status.textContent='Preencha ao menos o tema ou conteúdo.';return;}
     try{
       button.disabled=true;button.textContent='Gerando com IA...';status.textContent='Relacionando o conteúdo às referências e organizando as aulas...';download.disabled=true;
