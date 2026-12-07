@@ -118,13 +118,11 @@
         if(blocks.length){const cards=blocks.map((block,n)=>'<section class="lesson-card"><div class="lesson-card-head"><b>'+escapeHTML('Aula '+(n+1))+'</b><button type="button" class="secondary-btn lesson-edit" data-edit-lesson="'+n+'">✏️ Editar</button></div><textarea class="lesson-editor" data-lesson-editor="'+n+'" hidden>'+escapeHTML(block.trim())+'</textarea><div class="lesson-content">'+markdownToHTML(block.trim())+'</div></section>').join('');body='<h1>'+escapeHTML(title)+'</h1><div class="meta">'+escapeHTML(meta)+'</div><div class="lesson-list">'+cards+'</div>';}
         else body='<h1>'+escapeHTML(title)+'</h1><div class="meta">'+escapeHTML(meta)+'</div><article class="content">'+markdownToHTML(result.texto)+'</article><p class="field-help">A IA não separou a resposta em blocos de aula. Tente gerar novamente.</p>';
       }else body='<h1>'+escapeHTML(title)+'</h1>'+(meta?'<div class="meta">'+escapeHTML(meta)+'</div>':'')+'<article class="content ai-content">'+markdownToHTML(result.texto)+'</article>';
-      latestHTML=doc(title,body);$('materialPreview').srcdoc=latestHTML;status.textContent='Material gerado. Revise as referências e edite cada aula antes de baixar.';download.disabled=false;
+      latestHTML=doc(title,body);const frame=$('materialPreview');frame.onload=()=>{const d=frame.contentDocument;if(!d)return;d.addEventListener('click',ev=>{const btn=ev.target.closest('[data-edit-lesson]');if(!btn)return;const n=btn.dataset.editLesson,area=d.querySelector('[data-lesson-editor="'+n+'"]'),content=area?.nextElementSibling;if(!area||!content)return;if(area.hidden){area.hidden=false;content.hidden=true;btn.textContent='Salvar edição';}else{content.innerHTML=markdownToHTML(area.value);area.hidden=true;content.hidden=false;btn.textContent='✏️ Editar';latestHTML='<!doctype html>'+d.documentElement.outerHTML;}});};frame.srcdoc=latestHTML;status.textContent='Material gerado. Revise as referências e edite cada aula antes de baixar.';download.disabled=false;
     }catch(error){status.textContent='Erro na geração: '+(error.message||'Verifique sua conexão e tente novamente.');}
     finally{button.disabled=false;button.textContent='Gerar material';}
   }
   document.addEventListener('click', e => {
-    const edit=e.target?.closest?.('[data-edit-lesson]');
-    if(edit){const idx=edit.dataset.editLesson,doc=$('materialPreview').contentDocument,area=doc?.querySelector('[data-lesson-editor="'+idx+'"]'),content=area?.nextElementSibling;if(area&&content){const opening=area.hidden;area.hidden=!opening;content.hidden=opening;edit.textContent=opening?'Concluir edição':'✏️ Editar';}}
     if(e.target?.id==='downloadMaterial' && latestHTML){
       const blob=new Blob([latestHTML],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='material-pedagogico.html';a.click();URL.revokeObjectURL(url);
     }
