@@ -27,3 +27,19 @@
 .lesson-list{display:grid;gap:14px}.lesson-card{background:#fff;border:1px solid #e4e3ed;border-radius:12px;padding:15px;margin:12px 0;break-inside:avoid}.lesson-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.lesson-card-head b{font:700 15px Arial;color:#3e4770}.lesson-content{font:13px/1.65 Arial;color:#343747}.lesson-content h2{font-size:16px;margin:0 0 10px;color:#394a78}.lesson-content strong{color:#343b61}.lesson-editor{width:100%;min-height:300px;border:1px solid #d8d4ef;border-radius:8px;padding:12px;font:12px/1.6 monospace;resize:vertical}.lesson-editor[hidden],.lesson-content[hidden]{display:none}
 
 .planner-content-picker{display:grid;gap:7px;max-height:290px;overflow:auto;padding:10px;border:1px solid #e7e5f1;border-radius:10px;background:#fbfaff}.planner-content-option{display:flex;align-items:flex-start;gap:9px;padding:9px;border:1px solid #e8e6f2;border-radius:8px;background:#fff;font-size:11px;line-height:1.45;color:#55566b;cursor:pointer}.planner-content-option input{flex:0 0 16px;width:16px;height:16px;margin:1px 0 0;accent-color:#7064d0}.planner-content-empty{font-size:10px;line-height:1.5;color:#858697;margin:2px}.planner-custom-content{margin-top:9px}
+
+/* Planejamento: painel duplo com alturas iguais em telas grandes */
+@media(min-width:951px){
+  .creator-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:16px}
+  .creator-form,.creator-preview{height:calc(100vh - 170px);min-height:520px;overflow-y:auto;padding:16px}
+  .creator-form{display:flex;flex-direction:column}
+  .creator-form-head{margin-bottom:12px}
+  .creator-form .field-label{margin:9px 0 5px}
+  .creator-form .text-field{padding:9px 11px}
+  .creator-form .tool-textarea{min-height:66px}
+  .creator-form .primary-btn{margin-top:12px;padding:11px}
+  .planner-content-picker{max-height:180px}
+  .creator-preview{display:flex;flex-direction:column}
+  .creator-preview iframe{height:auto;min-height:0;flex:1}
+  .preview-head{margin-bottom:12px}
+}
