@@ -34,7 +34,7 @@
     const n=(g.match(/[1-9]/)||[])[0];
     return !!n && (r.includes(n+'º ano') || r.includes(n+' ano') || r.includes(n+'ª serie') || r.includes(n+'a serie') || r.includes(n+' serie'));
   };
-  function plannerContentOptions(grade,bimester,db){
+  async function plannerContentOptions(grade,bimester,db){
     const g=normGrade(grade), b=normGrade(bimester);
     const revisa=(db.revisa_goias?.habilidades||[]).filter(x=>normGrade(x.ano_serie)===g&&normGrade(x.bimestre)===b&&x.disciplina==='Matemática');
     if(revisa.length && g.includes('2') && b.includes('4')){
