@@ -62,16 +62,17 @@
   function markdownToHTML(text) {
     const lines=escapeHTML(text).replace(/\r/g,'').split('\n');
     const out=[]; let list=[];
+    const inline=value=>value.replace(/\\*\\*(.*?)\\*\\*/g,'<strong>$1</strong>').replace(/\\*(.*?)\\*/g,'<em>$1</em>');
     const flush=()=>{if(list.length){out.push('<ul>'+list.map(x=>'<li>'+x+'</li>').join('')+'</ul>');list=[];}};
     for(const raw of lines){
       const line=raw.trim();
       if(!line){flush();continue;}
       const item=line.match(/^[-*]\s+(.+)$/);
-      if(item){list.push(item[1]);continue;}
+      if(item){list.push(inline(item[1]));continue;}
       flush();
       const heading=line.match(/^(#{1,3})\s+(.+)$/);
-      if(heading){const level=heading[1].length;out.push('<h'+level+'>'+heading[2]+'</h'+level+'>');continue;}
-      out.push('<p>'+line+'</p>');
+      if(heading){const level=heading[1].length;out.push('<h'+level+'>'+inline(heading[2])+'</h'+level+'>');continue;}
+      out.push('<p>'+inline(line)+'</p>');
     }
     flush();
     return out.join('');
