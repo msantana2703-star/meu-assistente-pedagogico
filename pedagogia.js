@@ -36,7 +36,7 @@
   };
   async function plannerContentOptions(grade,bimester,db){
     const g=normGrade(grade), b=normGrade(bimester);
-    const revisa=(db.revisa_goias?.habilidades||[]).filter(x=>normGrade(x.ano_serie)===g&&normGrade(x.bimestre)===b&&x.disciplina==='Matemática');
+    const revisa=(db.revisa_goias?.habilidades||[]).filter(x=>gradeMatches(x,grade)&&normGrade(x.bimestre)===b&&x.disciplina==='Matemática');
     if(revisa.length && g.includes('2') && b.includes('4')){
       return [
         'Perímetro de figuras planas',
@@ -53,7 +53,7 @@
       ];
     }
     const imported=window.RevisaLibrary?await window.RevisaLibrary.getSkills({subject:'Matemática',bimester}):[];
-    const matching=imported.filter(x=>normGrade(x.grade)===g);
+    const matching=imported.filter(x=>gradeMatches({ano_serie:x.grade},grade));
     return [...new Set(matching.map(x=>String(x.description||'').trim()).filter(Boolean))];
   }
   async function renderPlannerContentPicker(){
