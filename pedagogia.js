@@ -33,23 +33,6 @@
     const n=(g.match(/[1-9]/)||[])[0];
     return !!n && (r.includes(n+'º ano') || r.includes(n+' ano') || r.includes(n+'ª serie') || r.includes(n+'a serie') || r.includes(n+' serie'));
   };
-  async function mountCurriculumPicker(){
-    const host=$('curriculumPicker'); if(!host) return;
-    const grade=get('ano'), area=get('area');
-    if(!area.toLowerCase().includes('matem')) { host.innerHTML='<p class="field-help">O banco curricular de Goiás está disponível aqui para Matemática.</p>'; return; }
-    host.innerHTML='<p class="field-help">Carregando banco curricular...</p>';
-    try{
-      const db=await loadCurriculum();
-      const groups=[
-        ['DC-GO Ampliado — habilidades',(db.curriculo.ensino_fundamental||[]).filter(x=>gradeMatches(x,grade)),'codigo','habilidade'],
-        ['DC-GOEM — habilidades BNCC',(db.curriculo.ensino_medio_habilidades_bncc||[]).filter(x=>gradeMatches(x,grade)),'codigo','habilidade'],
-        ['DC-GOEM — objetivos de aprendizagem de Goiás',(db.curriculo.ensino_medio_objetivos_goias||[]).filter(x=>gradeMatches(x,grade)),'codigo','objetivo_aprendizagem'],
-        ['Revisa Goiás — habilidades do material',(db.revisa_goias?.habilidades||[]).filter(x=>gradeMatches(x,grade)),'codigo','descricao']
-      ];
-      host._curriculumGroups=groups;
-      host.innerHTML='<div class="skill-pick-block"><label class="field-label">Habilidades e objetivos curriculares de Goiás</label><p class="skill-pick-help">Marque os itens que deseja incluir no planejamento. No Ensino Médio, o DC-GOEM não distribui os registros por série; eles são apresentados como etapa.</p>'+groups.map(([title,items,ck,tk],gi)=>'<details class="curriculum-group" open><summary>'+escapeHTML(title)+' ('+items.length+')</summary>'+(items.length?items.map((x,i)=>'<label class="skill-pick-item"><input type="checkbox" data-curriculum-item="'+gi+'-'+i+'"><span><b>'+escapeHTML(x[ck])+'</b> — '+escapeHTML(x[tk])+' <small>('+escapeHTML(x.origem||'Revisa Goiás')+(x.pagina_pdf?' · p. '+x.pagina_pdf:'')+')</small></span></label>').join(''):'<p class="skill-pick-help">Nenhum registro encontrado para este filtro.</p>')+'</details>').join('')+'</div>';
-    }catch(e){host.innerHTML='<p class="field-help">Não foi possível carregar o JSON. Verifique se o arquivo está na pasta principal do projeto.</p>';}
-  }
   function updatePlannerSourceStatus(){
     const el=$('plannerSourceStatus'); if(!el) return;
     el.textContent=(!get('ano')||!get('area'))?'Informe série e disciplina. As referências compatíveis serão consultadas automaticamente.':'Pronto para relacionar habilidades curriculares e, quando houver material cadastrado, referências do Revisa Goiás. Nenhuma seleção manual será necessária.';
@@ -60,12 +43,7 @@
     const db=await loadCurriculum();
     const records=[...(db.curriculo.ensino_fundamental||[]).filter(x=>gradeMatches(x,grade)),...(db.curriculo.ensino_medio_habilidades_bncc||[]).filter(x=>gradeMatches(x,grade)),...(db.curriculo.ensino_medio_objetivos_goias||[]).filter(x=>gradeMatches(x,grade))];
     const revisa=window.RevisaLibrary?await window.RevisaLibrary.getSkills({grade,subject:'Matemática',bimester:get('bimestre')}):[];
-    return {curriculum:records.map(x=>({codigo:x.codigo,descricao:x.habilidade||x.objetivo_aprendizagem,origem:x.origem,ano_serie:x.ano_serie,status_revisao:x.status_revisao,pagina_pdf:x.pagina_pdf})),revisa:revisa.map(x=>({codigo:x.code,descricao:x.description,pagina_pdf:x.page,material:x.material,ano_serie:x.grade,bimestre:x.bimester})),note:'Selecione apenas referências semanticamente relacionadas ao tema. Banco curricular em revisão. Não invente códigos, descritores, páginas, grupos ou atividades.'};
-  }
-  async function selectedCurriculumText(){
-    const host=$('curriculumPicker'); if(!host?._curriculumGroups) return '';
-    const chosen=[...host.querySelectorAll('[data-curriculum-item]:checked')].map(x=>x.dataset.curriculumItem);
-    return host._curriculumGroups.flatMap(([title,items,ck,tk],gi)=>items.filter((x,i)=>chosen.includes(gi+'-'+i)).map(x=>title+': '+x[ck]+' — '+x[tk]+' ('+(x.origem||'Revisa Goiás')+(x.pagina_pdf?', p. '+x.pagina_pdf:'')+')')).join('\n');
+    return {curriculum:records.map(x=>({codigo:x.codigo,descricao:x.habilidade||x.objetivo_aprendizagem,origem:x.origem,ano_serie:x.ano_serie,status_revisao:x.status_revisao,pagina_pdf:x.pagina_pdf})),revisa:revisa.map(x=>({codigo:x.code,descricao:x.description,pagina_pdf:x.page,material:x.material,ano_serie:x.grade,bimestre:x.bimester})),note:'Relacione automaticamente apenas referências semanticamente ligadas ao tema. Banco curricular em revisão. Não invente códigos, descritores, páginas, grupos ou atividades.'};
   }
   const pageIntro = (title, desc) => `<div class="page-intro"><div class="eyebrow">CRIAÇÃO PEDAGÓGICA</div><h1>${title}</h1><p>${desc}</p></div>`;
   function mount(id, title, desc, defaultKind) {
@@ -82,14 +60,21 @@
     return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHTML(title)}</title><style>*{box-sizing:border-box}body{font:16px Arial,sans-serif;color:#202437;margin:0;background:#f2f3f8}.sheet{max-width:900px;margin:24px auto;background:white;padding:42px 48px;min-height:90vh;box-shadow:0 3px 20px #0001}h1{font-size:27px;color:#304c83;margin:0 0 8px}h2{font-size:18px;color:#304c83;margin:24px 0 8px}.meta{color:#68738a;font-size:13px;border-bottom:1px solid #ddd;padding-bottom:16px;margin-bottom:20px}.content{line-height:1.6;white-space:pre-wrap}.item{padding:12px 0;border-bottom:1px solid #e5e7ed;line-height:1.55}.card-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.card{border:1px solid #cdd5e5;border-radius:10px;padding:18px;min-height:110px;break-inside:avoid}.card b{display:block;color:#304c83;margin-bottom:9px}.mind{display:flex;flex-wrap:wrap;gap:10px}.mind span{background:#eef0ff;border:1px solid #d8dafa;border-radius:20px;padding:10px 15px}.slide{min-height:360px;border:1px solid #dce0eb;border-radius:12px;padding:35px;margin:20px 0;page-break-after:always}.slide h2{font-size:28px;margin-top:0}.slide p{white-space:pre-wrap;line-height:1.6}@media print{body{background:white}.sheet{margin:0;box-shadow:none;max-width:none;padding:20mm}.no-print{display:none}}@media(max-width:600px){.sheet{margin:0;padding:25px 20px}.card-grid{grid-template-columns:1fr}}</style></head><body><main class="sheet">${body}${extra}</main></body></html>`;
   }
   function markdownToHTML(text) {
-    const safe = escapeHTML(text);
-    return safe.replace(/^### (.+)$/gm, '<h3>$1</h3>')
-      .replace(/^## (.+)$/gm, '<h2>$1</h2>')
-      .replace(/^# (.+)$/gm, '<h1>$1</h1>')
-      .replace(/^[-*] (.+)$/gm, '<li>$1</li>')
-      .replace(/(?:<li>.*<\/li>\n?)+/g, m => '<ul>' + m + '</ul>')
-      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-      .replace(/\n/g, '<br>');
+    const lines=escapeHTML(text).replace(/\r/g,'').split('\n');
+    const out=[]; let list=[];
+    const flush=()=>{if(list.length){out.push('<ul>'+list.map(x=>'<li>'+x+'</li>').join('')+'</ul>');list=[];}};
+    for(const raw of lines){
+      const line=raw.trim();
+      if(!line){flush();continue;}
+      const item=line.match(/^[-*]\s+(.+)$/);
+      if(item){list.push(item[1]);continue;}
+      flush();
+      const heading=line.match(/^(#{1,3})\s+(.+)$/);
+      if(heading){const level=heading[1].length;out.push('<h'+level+'>'+heading[2]+'</h'+level+'>');continue;}
+      out.push('<p>'+line+'</p>');
+    }
+    flush();
+    return out.join('');
   }
   function collectFields(kind) {
     const data = {};
@@ -114,11 +99,11 @@
       const meta=[get('ano'),get('area'),get('bimestre')].filter(Boolean).join(' · ');
       let body;
       if(kind==='planejamento'){
-        const blocks=result.texto.split(/(?=^##\\s*Aula\\s+\\d+)/gim).filter(x=>/^##\\s*Aula\\s+\\d+/im.test(x.trim()));
+        const blocks=result.texto.split(/(?=^##\s*Aula\s+\d+)/gim).filter(x=>/^##\s*Aula\s+\d+/im.test(x.trim()));
         if(blocks.length){const cards=blocks.map((block,n)=>'<section class="lesson-card"><div class="lesson-card-head"><b>'+escapeHTML('Aula '+(n+1))+'</b><button type="button" class="secondary-btn lesson-edit" data-edit-lesson="'+n+'">✏️ Editar</button></div><textarea class="lesson-editor" data-lesson-editor="'+n+'" hidden>'+escapeHTML(block.trim())+'</textarea><div class="lesson-content">'+markdownToHTML(block.trim())+'</div></section>').join('');body='<h1>'+escapeHTML(title)+'</h1><div class="meta">'+escapeHTML(meta)+'</div><div class="lesson-list">'+cards+'</div>';}
         else body='<h1>'+escapeHTML(title)+'</h1><div class="meta">'+escapeHTML(meta)+'</div><article class="content">'+markdownToHTML(result.texto)+'</article><p class="field-help">A IA não separou a resposta em blocos de aula. Tente gerar novamente.</p>';
       }else body='<h1>'+escapeHTML(title)+'</h1>'+(meta?'<div class="meta">'+escapeHTML(meta)+'</div>':'')+'<article class="content ai-content">'+markdownToHTML(result.texto)+'</article>';
-      latestHTML=doc(title,body);const frame=$('materialPreview');frame.onload=()=>{const d=frame.contentDocument;if(!d)return;d.addEventListener('click',ev=>{const btn=ev.target.closest('[data-edit-lesson]');if(!btn)return;const n=btn.dataset.editLesson,area=d.querySelector('[data-lesson-editor="'+n+'"]'),content=area?.nextElementSibling;if(!area||!content)return;if(area.hidden){area.hidden=false;content.hidden=true;btn.textContent='Salvar edição';}else{content.innerHTML=markdownToHTML(area.value);area.hidden=true;content.hidden=false;btn.textContent='✏️ Editar';latestHTML='<!doctype html>'+d.documentElement.outerHTML;}});};frame.srcdoc=latestHTML;status.textContent='Material gerado. Revise as referências e edite cada aula antes de baixar.';download.disabled=false;
+      latestHTML=doc(title,body);const frame=$('materialPreview');frame.onload=()=>{const d=frame.contentDocument;if(!d)return;d.addEventListener('click',ev=>{const btn=ev.target.closest('[data-edit-lesson]');if(!btn)return;const n=btn.dataset.editLesson,area=d.querySelector('[data-lesson-editor="'+n+'"]'),content=area?.nextElementSibling;if(!area||!content)return;if(area.hidden){area.hidden=false;content.hidden=true;btn.textContent='Salvar edição';}else{content.innerHTML=markdownToHTML(area.value);area.hidden=true;content.hidden=false;btn.textContent='✏️ Editar';latestHTML='<!doctype html>'+d.documentElement.outerHTML;}});};frame.srcdoc=latestHTML;status.textContent='Material gerado. Revise e edite cada aula antes de baixar.';download.disabled=false;
     }catch(error){status.textContent='Erro na geração: '+(error.message||'Verifique sua conexão e tente novamente.');}
     finally{button.disabled=false;button.textContent='Gerar material';}
   }
