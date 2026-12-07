@@ -1,0 +1,23 @@
+BANCO CURRICULAR DE MATEMÁTICA - GOIÁS
+
+{
+  "arquivo": "banco_curricular_matematica_goias.json",
+  "estatisticas": {
+    "ef_habilidades": 222,
+    "em_habilidades_bncc": 44,
+    "em_objetivos_goias": 150,
+    "revisa_habilidades": 23,
+    "enem_competencias_descritores": 18
+  },
+  "validacao": {
+    "json_parseavel": true,
+    "ef_com_codigo_e_descricao": true,
+    "em_bncc_com_codigo_e_descricao": true,
+    "em_oa_com_codigo_e_descricao": true,
+    "revisa_com_codigo_e_descricao": true,
+    "objetos_e_unidades": "não preenchidos automaticamente por falta de associação inequívoca em todo o quadro; revisar antes de usar como filtro obrigatório",
+    "distribuicao_series_em": "não indicada no Quadro 11; não inferida"
+  }
+}
+
+IMPORTANTE: a base é uma extração estruturada revisável, não uma transcrição validada linha a linha. Campos de unidade temática/objeto não foram inventados; permanecem nulos quando não foi possível associá-los com segurança. A etapa Ensino Médio não foi distribuída artificialmente entre 1ª, 2ª e 3ª séries.
