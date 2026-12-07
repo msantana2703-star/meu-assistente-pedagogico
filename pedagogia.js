@@ -85,7 +85,7 @@
     }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,limit).map(x=>x.item);
   }
   async function plannerReferenceContext(){
-    const grade=get('ano'), topic=get('topicos');
+    const grade=get('ano'), topic=[...document.querySelectorAll('[name="planner-content"]:checked')].map(x=>x.value).concat($('f-topicos-custom')?.value?.trim()||'').join(' ');
     const db=await loadCurriculum();
     const all=[...(db.curriculo.ensino_fundamental||[]).filter(x=>gradeMatches(x,grade)),...(db.curriculo.ensino_medio_habilidades_bncc||[]).filter(x=>gradeMatches(x,grade)),...(db.curriculo.ensino_medio_objetivos_goias||[]).filter(x=>gradeMatches(x,grade))];
     const records=rankReferences(all,topic,4);
