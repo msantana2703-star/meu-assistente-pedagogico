@@ -22,12 +22,45 @@
     if (type === 'textarea') return `<label class="field-label" for="f-${id}">${label}</label><textarea class="text-field tool-textarea" ${common} placeholder="${escapeHTML(placeholder)}"></textarea>`;
     return `<label class="field-label" for="f-${id}">${label}</label><input class="text-field" ${common} type="${type}" placeholder="${escapeHTML(placeholder)}">`;
   };
+
+  let curriculumPromise;
+  const loadCurriculum = () => curriculumPromise ||= fetch('./banco_curricular_matematica_goias.json').then(r => { if(!r.ok) throw new Error('Banco curricular indisponível'); return r.json(); });
+  const normGrade = value => String(value||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
+  const gradeMatches = (record, value) => {
+    const g=normGrade(value), r=normGrade(record.ano_serie);
+    if(!g) return false;
+    if(r.includes('etapa ensino medio')) return /ensino medio|[123].*serie/.test(g);
+    const n=(g.match(/[1-9]/)||[])[0];
+    return !!n && (r.includes(n+'º ano') || r.includes(n+' ano') || r.includes(n+'ª serie') || r.includes(n+'a serie') || r.includes(n+' serie'));
+  };
+  async function mountCurriculumPicker(){
+    const host=$('curriculumPicker'); if(!host) return;
+    const grade=get('ano'), area=get('area');
+    if(!area.toLowerCase().includes('matem')) { host.innerHTML='<p class="field-help">O banco curricular de Goiás está disponível aqui para Matemática.</p>'; return; }
+    host.innerHTML='<p class="field-help">Carregando banco curricular...</p>';
+    try{
+      const db=await loadCurriculum();
+      const groups=[
+        ['DC-GO Ampliado — habilidades',(db.curriculo.ensino_fundamental||[]).filter(x=>gradeMatches(x,grade)),'codigo','habilidade'],
+        ['DC-GOEM — habilidades BNCC',(db.curriculo.ensino_medio_habilidades_bncc||[]).filter(x=>gradeMatches(x,grade)),'codigo','habilidade'],
+        ['DC-GOEM — objetivos de aprendizagem de Goiás',(db.curriculo.ensino_medio_objetivos_goias||[]).filter(x=>gradeMatches(x,grade)),'codigo','objetivo_aprendizagem'],
+        ['Revisa Goiás — habilidades do material',(db.revisa_goias?.habilidades||[]).filter(x=>gradeMatches(x,grade)),'codigo','descricao']
+      ];
+      host._curriculumGroups=groups;
+      host.innerHTML='<div class="skill-pick-block"><label class="field-label">Habilidades e objetivos curriculares de Goiás</label><p class="skill-pick-help">Marque os itens que deseja incluir no planejamento. No Ensino Médio, o DC-GOEM não distribui os registros por série; eles são apresentados como etapa.</p>'+groups.map(([title,items,ck,tk],gi)=>'<details class="curriculum-group" open><summary>'+escapeHTML(title)+' ('+items.length+')</summary>'+(items.length?items.map((x,i)=>'<label class="skill-pick-item"><input type="checkbox" data-curriculum-item="'+gi+'-'+i+'"><span><b>'+escapeHTML(x[ck])+'</b> — '+escapeHTML(x[tk])+' <small>('+escapeHTML(x.origem||'Revisa Goiás')+(x.pagina_pdf?' · p. '+x.pagina_pdf:'')+')</small></span></label>').join(''):'<p class="skill-pick-help">Nenhum registro encontrado para este filtro.</p>')+'</details>').join('')+'</div>';
+    }catch(e){host.innerHTML='<p class="field-help">Não foi possível carregar o JSON. Verifique se o arquivo está na pasta principal do projeto.</p>';}
+  }
+  async function selectedCurriculumText(){
+    const host=$('curriculumPicker'); if(!host?._curriculumGroups) return '';
+    const chosen=[...host.querySelectorAll('[data-curriculum-item]:checked')].map(x=>x.dataset.curriculumItem);
+    return host._curriculumGroups.flatMap(([title,items,ck,tk],gi)=>items.filter((x,i)=>chosen.includes(gi+'-'+i)).map(x=>title+': '+x[ck]+' — '+x[tk]+' ('+(x.origem||'Revisa Goiás')+(x.pagina_pdf?', p. '+x.pagina_pdf:'')+')')).join('\n');
+  }
   const pageIntro = (title, desc) => `<div class="page-intro"><div class="eyebrow">CRIAÇÃO PEDAGÓGICA</div><h1>${title}</h1><p>${desc}</p></div>`;
   function mount(id, title, desc, defaultKind) {
     const el = $(id); if (!el) return;
     el.innerHTML = pageIntro(title,desc) + `<div class="creator-layout"><div class="creator-form"><div class="creator-form-head"><span class="module-symbol lilac-bg">✦</span><div><h2>Configurar material</h2><p>Informe os dados básicos. A IA elaborará o material completo para você revisar.</p></div></div><label class="field-label" for="toolType">Tipo de material</label><select class="text-field" id="toolType">${toolOptions.map(([v,l])=>`<option value="${v}" ${v===defaultKind?'selected':''}>${l}</option>`).join('')}</select><div id="toolFields"></div><button class="primary-btn" id="generateMaterial">Gerar material</button><p class="field-help">A geração é feita por IA. Confira habilidades, datas e informações antes de utilizar.</p></div><div class="creator-preview"><div class="preview-head"><div><h2>Pré-visualização</h2><p id="previewStatus">Seu material aparecerá aqui.</p></div><button class="secondary-btn" id="downloadMaterial" disabled>Baixar HTML</button></div><iframe id="materialPreview" title="Pré-visualização do material" sandbox="allow-same-origin"></iframe></div></div>`;
     const type = $("toolType");
-    const renderFields = () => { const isPlan=type.value==='planejamento'; $("toolFields").innerHTML = (fields[type.value] || []).map(fieldHTML).join('') + (isPlan ? '<div id="revisaPlannerPicker"></div>' : ''); if(isPlan){ window.RevisaLibrary?.mountPlannerPicker(); ['f-ano','f-area','f-bimestre'].forEach(id => $(id)?.addEventListener('change', () => window.RevisaLibrary?.mountPlannerPicker())); } };
+    const renderFields = () => { const isPlan=type.value==='planejamento'; $("toolFields").innerHTML = (fields[type.value] || []).map(fieldHTML).join('') + (isPlan ? '<div id="revisaPlannerPicker"></div>' : ''); if(isPlan){ mountCurriculumPicker(); window.RevisaLibrary?.mountPlannerPicker(); ['f-ano','f-area','f-bimestre'].forEach(id => $(id)?.addEventListener('change', () => { mountCurriculumPicker(); window.RevisaLibrary?.mountPlannerPicker(); })); } };
     type.addEventListener('change', renderFields); renderFields();
     $("generateMaterial").addEventListener('click', () => generate(type.value));
   }
@@ -61,7 +94,7 @@
     if (kind !== 'planejamento' && !Object.keys(data).length) { status.textContent = 'Preencha ao menos o tema ou conteúdo.'; return; }
     try {
       button.disabled = true; button.textContent = 'Gerando com IA...'; status.textContent = 'A IA está elaborando seu material. Isso pode levar alguns segundos.'; download.disabled = true;
-      const habilidadesRevisa = kind === 'planejamento' && window.RevisaLibrary ? await window.RevisaLibrary.selectedPlannerText() : '';
+      const habilidadesRevisa = kind === 'planejamento' && window.RevisaLibrary ? await window.RevisaLibrary.selectedPlannerText() : '';\n      const habilidadesCurriculo = kind === 'planejamento' ? await selectedCurriculumText() : '';\n      if (habilidadesCurriculo) data['Habilidades e objetivos selecionados do banco curricular DC-GO/DC-GOEM/Revisa Goiás'] = habilidadesCurriculo;
       if (kind === 'planejamento') data['Modelo obrigatório de organização do plano'] = 'Organize o planejamento exatamente nestas seções, nesta ordem: 1. Habilidades: códigos e descrições das habilidades informadas/selecionadas; não invente códigos. 2. Matriz SAEB: descritor(es) relacionado(s) ao conteúdo; só informe código quando houver segurança, caso contrário escreva apenas a descrição e sinalize que o código precisa ser conferido. 3. Objetivos de Conhecimentos/Conteúdos: liste os conteúdos e objetivos de aprendizagem de forma clara. 4. Metodologias: descreva o desenvolvimento da aula em etapas práticas, com orientações ao professor e atividades para os estudantes. 5. Avaliações: indique como verificar a aprendizagem, com critérios observáveis e relação com os objetivos. Mantenha linguagem adequada à série informada e use o conteúdo e as referências fornecidas. Não substitua essas seções por outras.';
       if (habilidadesRevisa) data['Habilidades selecionadas do Revisa Goiás'] = habilidadesRevisa;
       const apiTypes = { planejamento: 'planejamento', sequencia: 'sequência didática', avaliacao: 'avaliação', atividade: 'atividade', mapa: 'mapa mental', flashcards: 'flashcards', infografico: 'infográfico', slides: 'slides' };
