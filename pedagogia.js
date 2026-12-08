@@ -186,8 +186,24 @@
         }
         if(byteLength(requestBody)>5000) throw new Error('Os campos preenchidos ainda ultrapassam o limite de envio. Reduza as orientações adicionais ou o texto do conteúdo.');
       }
-      const response=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:requestBody});
-      const result=await response.json().catch(()=>({}));if(!response.ok||!result.success||!result.texto)throw new Error(result.error||'Não foi possível gerar o material.');
+      let response,result,lastError;
+      for(let attempt=0;attempt<3;attempt++){
+        try{
+          response=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:requestBody});
+          result=await response.json().catch(()=>({}));
+          if(response.ok&&result.success&&result.texto) break;
+          lastError=result.error||result.message||('Falha HTTP '+response.status);
+          const temporary=response.status===429||response.status>=500||/high demand|overload|temporar|try again later|503|502|504/i.test(lastError);
+          if(!temporary||attempt===2) throw new Error(lastError);
+        }catch(err){
+          lastError=err.message||'Falha de conexão';
+          const temporary=/high demand|overload|temporar|try again later|503|502|504|failed to fetch|network/i.test(lastError);
+          if(!temporary||attempt===2) throw new Error(lastError);
+        }
+        status.textContent='O serviço de IA está ocupado. Tentativa automática '+(attempt+2)+' de 3...';
+        await new Promise(resolve=>setTimeout(resolve,1800*(attempt+1)));
+      }
+      if(!result?.success||!result?.texto) throw new Error(lastError||'Não foi possível gerar o material.');
       const meta=[get('ano'),kind==='planejamento'?'Matemática':'',get('bimestre')].filter(Boolean).join(' · ');
       let body;
       if(kind==='planejamento'){
