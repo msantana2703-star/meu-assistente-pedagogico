@@ -25,7 +25,7 @@
 <section class="activity-section"><h3>2. Formato e estilo</h3><label class="field-label">Tipo de material</label><div class="activity-grid activity-types">${['Ficha de atividades','Apostila visual','Infográfico','Atividade para colorir','Tirinhas e charges','Caça-palavras','Cruzadinha','Pontilhado para traçar','Flashcards','Diagrama científico','Tabela comparativa','Mapa mental','Jogo educativo','Pôster / cartaz','Matemática visual'].map((v,i)=>'<label class="activity-choice"><input type="radio" name="act-type" value="'+v+'" '+(!i?'checked':'')+'><span>'+v+'</span></label>').join('')}</div>
 <label class="field-label">Estilo visual</label><div class="activity-grid activity-styles">${['Cartoon educacional','Clássico escolar','Ilustrativo científico','Colorido e lúdico','Preto e branco (econômico)','Futurista / tech','Mão desenhada'].map((v,i)=>'<label class="activity-choice"><input type="radio" name="act-style" value="'+v+'" '+(!i?'checked':'')+'><span>'+v+'</span></label>').join('')}</div>
 <label class="field-label">Paleta de cores</label><div class="activity-grid activity-colors">${['Multicolorido','Preto e branco','Tons de azul','Tons de verde','Vermelho e rosa','Amarelo e laranja','Roxo e violeta','Tons pastéis'].map((v,i)=>'<label class="activity-choice"><input type="radio" name="act-colors" value="'+v+'" '+(!i?'checked':'')+'><span>'+v+'</span></label>').join('')}</div></section>
-<section class="activity-section"><h3>3. Conteúdo</h3><label class="field-label">Assunto / tema principal *</label><input class="text-field" id="act-topic" placeholder="Ex.: Operações com números racionais"><label class="field-label">Texto de referência (opcional)</label><textarea class="text-field tool-textarea" id="act-reference" placeholder="Cole um texto-base..."></textarea><label class="field-label">Objetivos de aprendizagem (opcional)</label><textarea class="text-field tool-textarea" id="act-objectives" placeholder="O que os alunos devem aprender?"></textarea>
+<section class="activity-section"><h3>3. Identificação e conteúdo</h3><div class="activity-controls activity-bottom-fields"><div><label class="field-label">Instituição</label><input class="text-field" id="act-school" value="Colegio estadual antensina alves santana"></div><div><label class="field-label">Professor(a)</label><input class="text-field" id="act-teacher" value="Marcos"></div></div><label class="field-label">Assunto / tema principal *</label><input class="text-field" id="act-topic" placeholder="Ex.: Operações com números racionais"><label class="field-label">Texto de referência (opcional)</label><textarea class="text-field tool-textarea" id="act-reference" placeholder="Cole um texto-base..."></textarea><label class="field-label">Objetivos de aprendizagem (opcional)</label><textarea class="text-field tool-textarea" id="act-objectives" placeholder="O que os alunos devem aprender?"></textarea>
 <div class="activity-controls"><div><label class="field-label">Tipo de questões</label><label><input type="checkbox" id="act-objective" checked> Objetivas</label> <label><input type="checkbox" id="act-discursive"> Discursivas</label></div><div><label class="field-label">Dificuldade</label><select class="text-field" id="act-difficulty"><option>Fácil</option><option selected>Médio</option><option>Difícil</option><option>Progressiva</option></select></div><div><label class="field-label">Nº de questões</label><input class="text-field" type="number" id="act-count" min="1" max="30" value="10"></div></div>
 <div class="activity-controls activity-bottom-fields"><div><label class="field-label">Código BNCC (opcional)</label><input class="text-field" id="act-bncc" placeholder="Ex.: EF07MA05"></div><div><label class="field-label">Instruções adicionais</label><input class="text-field" id="act-extra" placeholder="Detalhes extras"></div></div></section>
 <section class="activity-section"><h3>4. Tamanho e impressão</h3><div class="activity-grid activity-paper">${['A4','A3','A5','A6 (flashcard)'].map((v,i)=>'<label class="activity-choice"><input type="radio" name="act-paper" value="'+v+'" '+(!i?'checked':'')+'><span>'+v+'</span></label>').join('')}</div></section></div>`;
@@ -146,11 +146,85 @@
     flush();
     return out.join('');
   }
+  function buildActivityPrompt(data) {
+    const template = `Atue como designer instrucional e especialista em materiais didáticos de Matemática. Crie uma atividade visual completa, adequada para impressão, seguindo rigorosamente as configurações e regras abaixo.
+
+CONFIGURAÇÕES ESCOLHIDAS
+- Instituição: {{INSTITUICAO}}
+- Professor(a): {{PROFESSOR}}
+- Nível de ensino: {{NIVEL}}
+- Disciplina: Matemática
+- Tipo de material: {{MATERIAL}}
+- Tema: {{TEMA}}
+- Estilo visual: {{ESTILO}}
+- Paleta de cores: {{CORES}}
+- Formato do papel: {{PAPEL}}
+- Orientação: {{ORIENTACAO}}
+- Quantidade de questões/itens: {{QUANTIDADE}}
+- Tipos de questão: {{TIPOS}}
+- Dificuldade: {{DIFICULDADE}}
+- Objetivos: {{OBJETIVOS}}
+- Texto de referência: {{REFERENCIA}}
+- Código BNCC informado: {{BNCC}}
+- Instruções adicionais: {{EXTRAS}}
+
+REGRAS PEDAGÓGICAS FIXAS
+1. Produza conteúdo exclusivamente de Matemática e estritamente relacionado ao tema informado.
+2. Ajuste linguagem, exemplos, complexidade e pré-requisitos ao nível de ensino selecionado.
+3. Elabore todas as questões. Nunca peça ao professor para digitar enunciados.
+4. Respeite exatamente a quantidade solicitada e os tipos de questão selecionados.
+5. Cada enunciado deve apresentar um comando claro antes das alternativas. Não deixe símbolos ou operações soltos.
+6. Quando houver múltipla escolha, escreva alternativas completas, identificadas por A, B, C e D (ou E quando necessário), sem opções vazias, abreviadas ou com reticências. Garanta uma única resposta correta, salvo instrução diferente.
+7. Não inclua conteúdos de outros temas, disciplinas ou tópicos não solicitados. Não inclua frações, porcentagens ou operações se não fizerem parte do tema.
+8. Em atividades de associação, apresente as duas colunas próximas, alinhadas e sem linhas de ligação preenchidas. Deixe a associação para o estudante.
+9. Deixe espaços de resposta realmente vazios. Não marque alternativas nem resolva as atividades para o aluno.
+10. Confira a coerência entre enunciados, figuras, quantidades e respostas. Conte os elementos ilustrados quando houver contagem.
+11. Revise ortografia, acentuação, cálculos, alternativas e gabarito antes de concluir.
+12. Inclua gabarito separado ao final do material, claramente identificado como "Gabarito do professor", sem misturá-lo à folha do estudante.
+
+DIREÇÃO DE ARTE E DIAGRAMAÇÃO
+- Crie uma folha didática com aparência profissional, clara e visualmente atraente, inspirada em materiais editoriais de educação, sem copiar marcas ou layouts proprietários.
+- Aplique de verdade o estilo visual e a paleta escolhidos. Não apenas mencione essas escolhas no texto.
+- Use ilustrações pertinentes ao tema, integradas aos exercícios; não use imagens decorativas sem função pedagógica.
+- Organize os exercícios em blocos numerados, com hierarquia visual, margens seguras e espaços adequados para escrita.
+- Cabeçalho: escreva o nome da instituição exatamente como informado, seguido de "PROFESSOR(A): {{PROFESSOR}}". Inclua campos em branco para nome do(a) aluno(a), data e turma.
+- Inclua título curto e atrativo, introdução breve, atividades e um desafio final quando couber ao tipo de material.
+- Rodapé: inclua uma dica pedagógica curta relacionada ao tema, quando apropriado.
+- Não invente brasões, selos, escudos, logotipos ou assinaturas.
+- Respeite o tamanho e a orientação do papel. Todos os elementos devem permanecer dentro da área segura de impressão, com margem mínima de 1,5 cm.
+- Priorize legibilidade. Evite fontes minúsculas, excesso de informação e elementos cortados.
+- Não use lorem ipsum, marcas d'água ou texto fictício.
+
+SAÍDA SOLICITADA
+Crie o material completo em português brasileiro. Estruture a resposta para que o sistema possa diagramar o conteúdo em uma folha pronta para impressão. Separe claramente o conteúdo do estudante e o gabarito do professor. Não explique o processo de criação.
+
+Se alguma informação opcional não foi fornecida, não a invente. Use as instruções adicionais do professor como prioridade, desde que não contrariem as regras pedagógicas essenciais.`;
+    const values = {
+      INSTITUICAO: data['Instituição'] || 'Não informada',
+      PROFESSOR: data['Professor(a)'] || 'Não informado',
+      NIVEL: data['Nível de ensino'] || 'Não informado',
+      MATERIAL: data['Tipo de material'] || 'Ficha de atividades',
+      TEMA: data['Assunto / tema'] || 'Não informado',
+      ESTILO: data['Estilo visual'] || 'Clássico escolar',
+      CORES: data['Paleta de cores'] || 'Multicolorido',
+      PAPEL: data['Formato de papel'] || 'A4',
+      ORIENTACAO: data['Orientação'] || 'Retrato',
+      QUANTIDADE: data['Quantidade de questões'] || '10',
+      TIPOS: [data['Questões objetivas']==='Sim'?'Objetivas':'',data['Questões discursivas']==='Sim'?'Discursivas':''].filter(Boolean).join(' e ') || 'Variadas conforme o material',
+      DIFICULDADE: data['Dificuldade'] || 'Médio',
+      OBJETIVOS: data['Objetivos de aprendizagem'] || 'Definir a partir do tema e do nível',
+      REFERENCIA: data['Texto de referência'] || 'Nenhum texto fornecido',
+      BNCC: data['Código BNCC'] || 'Não informado',
+      EXTRAS: data['Instruções adicionais'] || 'Nenhuma'
+    };
+    return template.replace(/\\{\\{([A-Z_]+)\\}\\}/g,(_,key)=>String(values[key]??''));
+  }
+
   function collectFields(kind) {
     const data={};
     if(kind==='atividade'){
       const val=n=>activeRoot.querySelector('[name="'+n+'"]:checked')?.value||'';
-      Object.assign(data,{'Nível de ensino':val('act-grade'),'Tipo de material':val('act-type'),'Estilo visual':val('act-style'),'Paleta de cores':val('act-colors'),'Assunto / tema':$('act-topic')?.value?.trim()||'','Texto de referência':$('act-reference')?.value?.trim()||'','Objetivos de aprendizagem':$('act-objectives')?.value?.trim()||'','Questões objetivas':$('act-objective')?.checked?'Sim':'Não','Questões discursivas':$('act-discursive')?.checked?'Sim':'Não','Dificuldade':$('act-difficulty')?.value||'Médio','Quantidade de questões':$('act-count')?.value||'10','Código BNCC':$('act-bncc')?.value?.trim()||'','Instruções adicionais':$('act-extra')?.value?.trim()||'','Formato de papel':val('act-paper')});return data;
+      Object.assign(data,{'Instituição':$('act-school')?.value?.trim()||'Colegio estadual antensina alves santana','Professor(a)':$('act-teacher')?.value?.trim()||'Marcos','Nível de ensino':val('act-grade'),'Tipo de material':val('act-type'),'Estilo visual':val('act-style'),'Paleta de cores':val('act-colors'),'Assunto / tema':$('act-topic')?.value?.trim()||'','Texto de referência':$('act-reference')?.value?.trim()||'','Objetivos de aprendizagem':$('act-objectives')?.value?.trim()||'','Questões objetivas':$('act-objective')?.checked?'Sim':'Não','Questões discursivas':$('act-discursive')?.checked?'Sim':'Não','Dificuldade':$('act-difficulty')?.value||'Médio','Quantidade de questões':$('act-count')?.value||'10','Código BNCC':$('act-bncc')?.value?.trim()||'','Instruções adicionais':$('act-extra')?.value?.trim()||'','Formato de papel':val('act-paper'),'Orientação':'Retrato'});return data;
     }
     (fields[kind]||[]).forEach(([id,label])=>{let value=get(id);if(kind==='planejamento'&&id==='topicos'){if($('plannerContentMode')?.value==='manual')value=$('f-topicos-custom')?.value?.trim()||'';else value=[...activeRoot.querySelectorAll('[name="planner-content"]:checked')].map(x=>x.value).join('; ');}if(value)data[label]=value;});
     return data;
@@ -166,7 +240,8 @@
       if(kind==='atividade'){
         if(!data['Assunto / tema']) throw new Error('Informe o assunto ou tema principal.');
         if(data['Questões objetivas']==='Não'&&data['Questões discursivas']==='Não') throw new Error('Selecione questões objetivas, discursivas ou ambas.');
-        data['Formato obrigatório da resposta']='Crie a atividade completa, pronta para impressão, em português brasileiro. Elabore você mesmo todos os enunciados, alternativas e situações-problema; não peça ao professor para digitar questões. Adapte vocabulário e complexidade ao nível de ensino informado. Use tema, objetivos e texto de referência. Gere a quantidade solicitada e respeite os tipos selecionados. Em questões objetivas, use alternativas plausíveis e apenas uma resposta correta. Inclua gabarito separado ao final, com resolução breve para Matemática. Revise cálculos e respostas. Respeite tipo de material, estilo visual, paleta e papel escolhidos. Organize com título, identificação do aluno, instruções claras e espaço para resolução. Não invente códigos curriculares; use BNCC somente quando fornecido. As instruções adicionais têm prioridade.';
+        data['Prompt-base preenchido']=buildActivityPrompt(data);
+        data['Formato obrigatório da resposta']='Siga integralmente o campo "Prompt-base preenchido". Gere o conteúdo da atividade de forma estruturada, clara e pronta para a etapa de diagramação. Não ignore nenhuma configuração selecionada.';
       }
       if(kind==='planejamento'){
         data['Quantidade de aulas']=String(Math.min(40,Math.max(1,Number(get('aulas'))||1)));
