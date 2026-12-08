@@ -43,3 +43,5 @@
   .creator-preview iframe{height:auto;min-height:0;flex:1}
   .preview-head{margin-bottom:12px}
 }
+
+.preview-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}.preview-actions button[hidden]{display:none}
