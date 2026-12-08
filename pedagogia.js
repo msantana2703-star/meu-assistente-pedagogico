@@ -217,7 +217,7 @@ Se alguma informação opcional não foi fornecida, não a invente. Use as instr
       BNCC: data['Código BNCC'] || 'Não informado',
       EXTRAS: data['Instruções adicionais'] || 'Nenhuma'
     };
-    return template.replace(/\\{\\{([A-Z_]+)\\}\\}/g,(_,key)=>String(values[key]??''));
+    return template.replace(/\{\{([A-Z_]+)\}\}/g,(_,key)=>String(values[key]??''));
   }
 
   function collectFields(kind) {
